@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050916"/>
+      <stop offset="50%" stop-color="#0D1C45"/>
+      <stop offset="100%" stop-color="#1D123D"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="24%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="62%" r="46%">
+      <stop offset="0%" stop-color="#5E5CE6" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#5E5CE6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7B88A8"/>
+      <stop offset="50%" stop-color="#29324A"/>
+      <stop offset="100%" stop-color="#101522"/>
+    </linearGradient>
+    <radialGradient id="dial" cx="38%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#1F2B4B"/>
+      <stop offset="65%" stop-color="#0E1528"/>
+      <stop offset="100%" stop-color="#060913"/>
+    </radialGradient>
+    <linearGradient id="cta" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2997FF"/>
+      <stop offset="100%" stop-color="#0A84FF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow1)"/>
+  <rect width="1200" height="630" fill="url(#glow2)"/>
+
+  <!-- Glass Container -->
+  <rect x="52" y="52" width="1096" height="526" rx="40" fill="#141B30" fill-opacity="0.62" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+
+  <!-- Left Content -->
+  <rect x="104" y="106" width="420" height="40" rx="20" fill="#FFFFFF" fill-opacity="0.09" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <circle cx="128" cy="126" r="6" fill="#30D158"/>
+  <text x="146" y="132" fill="#E5ECFF" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="600">iOS 26 Liquid Glass · Works on ALL Cars (APK)</text>
+
+  <text x="104" y="226" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-2">ScorpioLauncher</text>
+  <text x="104" y="286" fill="#A6C8FF" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="600" letter-spacing="-0.8">iPhone Luxury for Any Android Car Screen</text>
+
+  <text x="104" y="346" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="21">• Works on Scorpio-N &amp; ALL cars that install APKs</text>
+  <text x="104" y="384" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="21">• 3 Pure-Analog Apple Watch StandBy Dials</text>
+  <text x="104" y="422" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="21">• Swipe-Down iPhone Control Center &amp; CarPlay</text>
+
+  <rect x="104" y="468" width="290" height="58" rx="29" fill="url(#cta)"/>
+  <text x="249" y="505" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700">Download Free APK</text>
+  <text x="418" y="504" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="500">corplimitedai@gmail.com</text>
+
+  <!-- Right Pure-Analog Watch Graphic -->
+  <g transform="translate(916, 315)">
+    <circle r="176" fill="url(#bezel)"/>
+    <circle r="160" fill="url(#dial)" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+    <line x1="0" y1="-142" x2="0" y2="-114" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <line x1="0" y1="142" x2="0" y2="114" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <line x1="-142" y1="0" x2="-114" y2="0" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <rect x="64" y="-22" width="60" height="44" rx="10" fill="#FFFFFF" fill-opacity="0.10" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.5"/>
+    <text x="94" y="-4" text-anchor="middle" fill="#FF6B00" font-family="-apple-system, Arial, sans-serif" font-size="12" font-weight="700">FRI</text>
+    <text x="94" y="14" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, Arial, sans-serif" font-size="18" font-weight="700">11</text>
+    <text x="0" y="-56" text-anchor="middle" fill="#DCE6FF" fill-opacity="0.72" font-family="-apple-system, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="2">SCORPIO-N</text>
+    <circle cx="0" cy="68" r="32" fill="#000000" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+    <line x1="0" y1="68" x2="16" y2="54" stroke="#FF6B00" stroke-width="3" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="-68" y2="-44" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="86" y2="-74" stroke="#F5F7FF" stroke-width="8" stroke-linecap="round"/>
+    <line x1="-30" y1="22" x2="108" y2="-82" stroke="#FF6B00" stroke-width="3.5" stroke-linecap="round"/>
+    <circle r="9" fill="#FFFFFF"/>
+    <circle r="5.5" fill="#FF6B00"/>
+    <circle r="2.2" fill="#060913"/>
+  </g>
+</svg>

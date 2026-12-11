@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://corplimitedai-cmd.github.io/LauncherforAndroid/sitemap.xml

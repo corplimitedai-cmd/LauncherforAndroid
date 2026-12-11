@@ -1,0 +1,10 @@
+{
+  "name": "ScorpioLauncher — iOS 26 Liquid Glass Car Launcher for All Cars",
+  "short_name": "ScorpioLauncher",
+  "description": "Free iOS 26 Liquid Glass Android car launcher for Scorpio-N and ALL cars that support installing Android APKs. Pure-analog Apple Watch StandBy timepieces, swipe-down iPhone Control Center, and CarPlay launch.",
+  "start_url": "/LauncherforAndroid/",
+  "scope": "/LauncherforAndroid/",
+  "display": "standalone",
+  "background_color": "#050916",
+  "theme_color": "#050916"
+}
