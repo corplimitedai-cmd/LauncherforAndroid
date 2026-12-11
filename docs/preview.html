@@ -2,321 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Scorpio-N Complete iPhone iOS 26 — Luxury Analog Watch & Swipe-Down Control Center</title>
-<style>
-  :root {
-    --bg-1: #040817;
-    --bg-2: #0D1C45;
-    --bg-3: #22144C;
-    --glass-bg: rgba(22, 27, 44, 0.56);
-    --glass-elevated: rgba(40, 48, 74, 0.68);
-    --glass-border: rgba(255, 255, 255, 0.22);
-    --glass-specular: rgba(255, 255, 255, 0.42);
-    --dock-bg: rgba(20, 24, 40, 0.66);
-    --slider-track: rgba(10, 12, 20, 0.46);
-    --accent: #0A84FF;
-    --accent-bright: #64D2FF;
-    --accent-secondary: #5E5CE6;
-    --apple-green: #30D158;
-    --text-primary: #FFFFFF;
-    --text-secondary: rgba(235, 235, 245, 0.72);
-    --weather-grad: linear-gradient(155deg, rgba(25, 97, 208, 0.82), rgba(13, 43, 112, 0.80));
-    --home-bar: rgba(255, 255, 255, 0.62);
-    --divider: rgba(255, 255, 255, 0.28);
-  }
-
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(circle at 50% 0%, #171e30 0%, #090b12 68%, #040508 100%);
-    color: #f5f7ff;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Rounded", "Helvetica Neue", sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 16px 16px 26px;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .preview-toolbar {
-    width: 100%;
-    max-width: 1068px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
-    padding: 10px 16px;
-    border-radius: 20px;
-    background: rgba(26, 30, 42, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(22px);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
-  }
-
-  .preview-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #fff; }
-  .preview-pill {
-    font-size: 10.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-    background: rgba(10, 132, 255, 0.22); color: #70D7FF; border: 1px solid rgba(100, 210, 255, 0.36);
-  }
-  .toolbar-controls { display: flex; flex-wrap: wrap; gap: 7px; }
-  .sim-btn {
-    background: rgba(255, 255, 255, 0.09); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.16s ease;
-  }
-  .sim-btn:hover { background: rgba(255, 255, 255, 0.17); }
-  .sim-btn.active { background: #0A84FF; color: #fff; border-color: rgba(255, 255, 255, 0.4); }
-  .sim-btn.mode-btn.active { background: #30D158; color: #03220D; border-color: rgba(255, 255, 255, 0.5); }
-  .sim-btn.cc-sim { background: rgba(94, 92, 230, 0.34); border-color: rgba(165, 163, 255, 0.48); color: #fff; }
-
-  .head-unit-bezel {
-    padding: 15px 18px;
-    border-radius: 34px;
-    background: linear-gradient(155deg, #2d303a 0%, #12141a 48%, #090a0e 100%);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 34px 92px rgba(0, 0, 0, 0.82), inset 0 1px 1px rgba(255, 255, 255, 0.25);
-    max-width: 100%;
-  }
-
-  .screen {
-    position: relative;
-    width: 1024px;
-    height: 600px;
-    max-width: calc(100vw - 56px);
-    aspect-ratio: 1024 / 600;
-    border-radius: 24px;
-    overflow: hidden;
-    background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
-    color: var(--text-primary);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  }
-
-  .brightness-dimmer {
-    position: absolute; inset: 0; background: #000; opacity: 0.08;
-    pointer-events: none; z-index: 30; transition: opacity 0.05s linear;
-  }
-
-  canvas#backdrop { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-  .shell {
-    position: relative; z-index: 2; width: 100%; height: 100%;
-    display: flex; flex-direction: column; padding: 8px 13px 10px; gap: 8px;
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), filter 0.26s ease;
-  }
-  .screen.cc-open .shell { transform: scale(0.97); filter: blur(8px) brightness(0.84); }
-  .screen.ipad-mode .shell { padding: 9px 18px 8px; gap: 9px; }
-
-  .status-bar { height: 40px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 4px; }
-  .screen.ipad-mode .status-bar { height: 36px; }
-  .status-left { display: flex; align-items: center; gap: 9px; }
-  .status-time { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-  .status-date { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
-  .trim-chip {
-    display: none; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 9px;
-    border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-border); cursor: pointer;
-  }
-  .screen.ipad-mode .trim-chip { display: inline-block; }
-
-  .dynamic-island {
-    height: 38px; min-width: 288px; padding: 4px 16px 4px 9px; border-radius: 999px;
-    background: #000; border: 1px solid rgba(255, 255, 255, 0.20); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
-    display: flex; align-items: center; gap: 10px; cursor: pointer; transition: transform 0.16s ease;
-  }
-  .dynamic-island:hover { transform: scale(1.02); }
-  .island-dot {
-    width: 26px; height: 26px; border-radius: 999px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
-    color: #fff; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; flex-shrink: 0;
-  }
-  .island-copy { display: flex; flex-direction: column; overflow: hidden; }
-  .island-primary { font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .island-secondary { font-size: 9.5px; color: rgba(235, 235, 245, 0.68); white-space: nowrap; }
-
-  .status-right { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
-  .city-chip { font-size: 11.5px; font-weight: 700; margin-right: 3px; cursor: pointer; }
-  .glass-pill {
-    padding: 5px 12px; border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 var(--glass-specular); backdrop-filter: blur(18px);
-    font-size: 11.5px; font-weight: 600; color: var(--text-primary); cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  }
-  .cc-trigger-btn { width: 34px; height: 28px; padding: 0; }
-
-  .workspace { flex: 1; min-height: 0; display: flex; flex-direction: row; gap: 11px; }
-  .screen.ipad-mode .workspace { flex-direction: column; }
-
-  .widget-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.02fr 1.24fr 1.00fr; gap: 11px; }
-  .col-stack { display: flex; flex-direction: column; gap: 11px; min-height: 0; }
-
-  .glass-card {
-    position: relative; border-radius: 26px;
-    background: linear-gradient(155deg, var(--glass-elevated), var(--glass-bg));
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.24), inset 0 1.2px 0 var(--glass-specular), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(26px) saturate(145%);
-    -webkit-backdrop-filter: blur(26px) saturate(145%);
-    overflow: hidden;
-  }
-  .glass-card.highlighted { border-color: rgba(48, 209, 88, 0.85); box-shadow: 0 0 28px rgba(48, 209, 88, 0.25); }
-  .glass-card::before {
-    content: ""; position: absolute; top: 0; left: -40%; width: 45%; height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
-    animation: sheen 6.2s ease-in-out infinite; pointer-events: none;
-  }
-  @keyframes sheen { 0% { left: -45%; opacity: 0; } 25% { opacity: 1; } 50% { left: 105%; opacity: 0; } 100% { left: 105%; opacity: 0; } }
-
-  .carplay-card { flex: 0.94; padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between; }
-  .widget-header { display: flex; align-items: center; gap: 12px; }
-  .card-title { font-size: 17.5px; font-weight: 700; letter-spacing: -0.02em; }
-  .card-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 1px; }
-  .card-desc { font-size: 11.5px; color: var(--text-secondary); line-height: 1.4; margin: 7px 0; }
-  .btn-row { display: flex; gap: 8px; }
-  .ios-btn {
-    padding: 9px 14px; border-radius: 999px; border: 1px solid var(--glass-border);
-    background: var(--glass-elevated); color: var(--text-primary); font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .ios-btn.primary { flex: 1; background: var(--accent); color: #fff; border-color: rgba(255, 255, 255, 0.38); }
-  .ios-btn.connected { flex: 1; background: var(--apple-green); color: #03220D; border-color: rgba(255, 255, 255, 0.45); }
-
-  .media-card { flex: 1.06; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
-  canvas#equalizer { width: 100%; height: 46px; display: block; }
-  .media-controls { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 9px; }
-  .media-btn {
-    height: 40px; border-radius: 999px; border: 1px solid var(--glass-border);
-    background: var(--glass-elevated); color: var(--text-primary);
-    display: grid; place-items: center; cursor: pointer; transition: transform 0.12s ease;
-  }
-  .media-btn:active { transform: scale(0.95); }
-  .media-btn.play { background: var(--text-primary); color: #0a0c12; border-color: transparent; }
-
-  .hero-card { border-radius: 28px; cursor: pointer; }
-  canvas#cluster { width: 100%; height: 100%; display: block; }
-
-  .weather-card {
-    flex: 0.86; background: var(--weather-grad); padding: 14px 16px;
-    display: flex; flex-direction: column; justify-content: space-between; color: #fff; cursor: pointer;
-  }
-  .weather-top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .weather-temp { font-size: 44px; font-weight: 300; line-height: 1.0; letter-spacing: -0.04em; margin-top: 3px; }
-
-  .cc-card { flex: 1.14; padding: 13px; display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 11px; }
-  .sliders-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; height: 100%; }
-  .ios-slider {
-    position: relative; height: 100%; border-radius: 22px; background: var(--slider-track);
-    border: 1px solid var(--glass-border); overflow: hidden; cursor: ns-resize; touch-action: none;
-    transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.15s ease;
-  }
-  .ios-slider.dragging { transform: scaleX(1.045) scaleY(1.02); border-color: var(--glass-specular); }
-  .ios-slider-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 82%; background: rgba(252, 253, 255, 0.94); pointer-events: none; transition: height 0.04s linear; }
-  .ios-slider-icon { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: 24px; height: 24px; pointer-events: none; z-index: 2; color: #3A3A3C; transition: color 0.14s ease; }
-  .ios-slider-icon.light-icon { color: rgba(255, 255, 255, 0.9); }
-
-  .cc-circles { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; align-items: center; justify-items: center; }
-  .cc-circle-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-  .cc-circle {
-    width: 48px; height: 48px; border-radius: 999px; background: var(--glass-elevated);
-    border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-specular);
-    display: grid; place-items: center; color: var(--text-primary); transition: transform 0.14s ease, background 0.16s ease;
-  }
-  .cc-circle-wrap:active .cc-circle { transform: scale(0.92); }
-  .cc-circle.active { background: var(--accent); color: #fff; border-color: rgba(255, 255, 255, 0.45); }
-  .cc-circle-lbl { font-size: 9.5px; font-weight: 700; color: var(--text-secondary); }
-
-  .ios-app-svg { width: 48px; height: 48px; border-radius: 25%; display: block; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45); flex-shrink: 0; }
-
-  .iphone-dock {
-    width: 78px; border-radius: 26px; background: var(--dock-bg);
-    border: 1px solid var(--glass-border); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34), inset 0 1.2px 0 var(--glass-specular);
-    backdrop-filter: blur(28px) saturate(160%); padding: 10px 6px 8px;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  }
-  .screen.ipad-mode .iphone-dock { display: none; }
-  .iphone-dock-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: transform 0.16s ease; }
-  .iphone-dock-item:hover { transform: scale(1.08); }
-  .iphone-dock-lbl { font-size: 9.5px; font-weight: 700; color: var(--text-primary); }
-  .iphone-home-bar { width: 32px; height: 4px; border-radius: 999px; background: var(--home-bar); margin-top: 2px; }
-
-  .ipad-dock-zone { display: none; flex-direction: column; align-items: center; gap: 6px; }
-  .screen.ipad-mode .ipad-dock-zone { display: flex; }
-  .ipad-dock {
-    height: 76px; padding: 8px 16px; border-radius: 28px; background: var(--dock-bg);
-    border: 1px solid var(--glass-border); box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36), inset 0 1.2px 0 var(--glass-specular);
-    backdrop-filter: blur(28px) saturate(160%); display: inline-flex; align-items: center; gap: 14px;
-  }
-  .dock-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: transform 0.16s ease; }
-  .dock-item:hover { transform: translateY(-4px) scale(1.06); }
-  .dock-dot { width: 5px; height: 5px; border-radius: 999px; background: transparent; }
-  .dock-dot.ready { background: rgba(255, 255, 255, 0.65); }
-  .dock-dot.connected { background: var(--apple-green); box-shadow: 0 0 8px var(--apple-green); }
-  .dock-divider { width: 1.5px; height: 38px; border-radius: 2px; background: var(--divider); margin: 0 2px; }
-  .home-indicator { width: 136px; height: 4px; border-radius: 999px; background: var(--home-bar); }
-
-  .screen.light-mode .media-btn.play { background: #0F172A; color: #fff; }
-  .screen.light-mode .dock-dot.ready { background: rgba(15, 23, 42, 0.48); }
-
-  /* SWIPE-DOWN FULL IPHONE IOS 26 CONTROL CENTER OVERLAY */
-  .cc-overlay {
-    position: absolute; inset: 0; z-index: 18;
-    background: rgba(6, 10, 22, 0.46);
-    backdrop-filter: blur(28px) saturate(165%);
-    -webkit-backdrop-filter: blur(28px) saturate(165%);
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    padding: 20px 30px 14px;
-    opacity: 0; pointer-events: none; transform: translateY(-42px);
-    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .cc-overlay.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
-  .screen.light-mode .cc-overlay { background: rgba(226, 236, 252, 0.48); }
-
-  .cc-sheet { width: 100%; max-width: 900px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-  .cc-sheet-header { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
-  .cc-sheet-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-  .cc-sheet-hint { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
-
-  .cc-deck { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 0.78fr 1.25fr; gap: 16px; align-items: stretch; }
-  .cc-conn-card { padding: 18px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; align-items: center; justify-items: center; }
-  .cc-big-circle-wrap { display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; }
-  .cc-big-circle {
-    width: 72px; height: 72px; border-radius: 999px; background: var(--glass-elevated);
-    border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-specular), 0 10px 22px rgba(0,0,0,0.22);
-    display: grid; place-items: center; color: var(--text-primary); transition: transform 0.14s ease, background 0.16s ease;
-  }
-  .cc-big-circle-wrap:active .cc-big-circle { transform: scale(0.92); }
-  .cc-big-circle.blue { background: #0A84FF; color: #fff; border-color: rgba(255,255,255,0.42); }
-  .cc-big-circle.green { background: #30D158; color: #03220D; border-color: rgba(255,255,255,0.5); }
-  .cc-big-circle.amber { background: #FF9F0A; color: #1A1000; border-color: rgba(255,255,255,0.48); }
-  .cc-big-circle.indigo { background: #5E5CE6; color: #fff; border-color: rgba(255,255,255,0.42); }
-  .cc-big-lbl { font-size: 11.5px; font-weight: 700; color: var(--text-primary); }
-
-  .cc-tall-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; height: 100%; }
-  .cc-tall-sliders .ios-slider { border-radius: 30px; box-shadow: 0 18px 34px rgba(0, 0, 0, 0.28), inset 0 1px 0 var(--glass-specular); }
-  .cc-tall-sliders .ios-slider-icon { bottom: 20px; width: 28px; height: 28px; }
-
-  .cc-right-stack { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-  .cc-media-mini { flex: 1.08; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; }
-  .cc-quick-grid { flex: 0.92; padding: 14px 16px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; justify-items: center; gap: 8px; }
-  .cc-quick-circle {
-    width: 58px; height: 58px; border-radius: 999px; background: var(--glass-elevated);
-    border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-specular);
-    display: grid; place-items: center; color: var(--text-primary); transition: transform 0.14s ease, background 0.16s ease;
-  }
-  .cc-quick-circle.active { background: #5E5CE6; color: #fff; border-color: rgba(255,255,255,0.45); }
-  .cc-quick-circle.accent { background: var(--accent); color: #fff; border-color: rgba(255,255,255,0.45); }
-
-  .cc-grab-handle { width: 112px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.62); cursor: pointer; margin-top: 6px; }
-  .screen.light-mode .cc-grab-handle { background: rgba(15, 23, 42, 0.38); }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>ScorpioLauncher — Interactive iOS 26 Head-Unit Simulator</title>
+<meta name="theme-color" content="#090b12" />
+<link rel="stylesheet" href="preview.css" />
 </head>
 <body>
   <div class="preview-toolbar">
     <div class="preview-title">
-      <span>Scorpio-N Complete iPhone iOS 26</span>
+      <a class="back-home-link" href="index.html">← Website</a>
+      <span>ScorpioLauncher iOS 26</span>
       <span class="preview-pill" id="modeBadge">Luxury Apple Analog Watch · Tap Watch to Switch Dial · Swipe Down for Control Center</span>
     </div>
     <div class="toolbar-controls">
@@ -334,7 +29,7 @@
   </div>
 
   <!-- Authentic Apple iOS App Icon SVG Symbols -->
-  <svg width="0" height="0" style="position:absolute;">
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
     <defs>
       <linearGradient id="gCarPlay" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#34C759"/><stop offset="52%" stop-color="#00A8E8"/><stop offset="100%" stop-color="#0A84FF"/>
@@ -418,146 +113,368 @@
     </defs>
   </svg>
 
-  <div class="head-unit-bezel">
-    <div class="screen" id="screen" title="Drag down from top 26% to open iPhone Control Center">
-      <div class="brightness-dimmer" id="dimmer"></div>
-      <canvas id="backdrop"></canvas>
+  <div class="stage-viewport" id="stageViewport">
+    <div class="head-unit-bezel" id="headUnitBezel">
+      <div class="screen" id="screen" title="Drag down from top 28% to open iPhone Control Center">
+        <div class="brightness-dimmer" id="dimmer"></div>
+        <canvas id="backdrop"></canvas>
 
-      <div class="shell">
-        <div class="status-bar">
-          <div class="status-left">
-            <span class="status-time" id="clockTime">12:18</span>
-            <span class="status-date" id="clockDate">Fri, 11 Dec</span>
-            <span class="trim-chip" id="trimChip" onclick="cycleBadge()">SCORPIO-N Z8L</span>
-          </div>
+        <div class="shell">
+          <div class="status-bar">
+            <div class="status-left">
+              <span class="status-time" id="clockTime">12:18</span>
+              <span class="status-date" id="clockDate">Fri, 11 Dec</span>
+              <span class="trim-chip" id="trimChip" onclick="cycleBadge()">SCORPIO-N Z8L</span>
+            </div>
 
-          <div class="dynamic-island" onclick="flashIsland('Apple CarPlay', 'Launching CarPlay ScorpioN')">
-            <div class="island-dot" id="islandDot">♫</div>
-            <div class="island-copy">
-              <div class="island-primary" id="islandPrimary">Blinding Lights</div>
-              <div class="island-secondary" id="islandSecondary">SCORPIO-N Z8L · CarPlay Ready</div>
+            <div class="dynamic-island" onclick="flashIsland('Apple CarPlay', 'Launching CarPlay ScorpioN')">
+              <div class="island-dot" id="islandDot">♫</div>
+              <div class="island-copy">
+                <div class="island-primary" id="islandPrimary">Blinding Lights</div>
+                <div class="island-secondary" id="islandSecondary">SCORPIO-N Z8L · CarPlay Ready</div>
+              </div>
+            </div>
+
+            <div class="status-right">
+              <span class="city-chip" id="topCityChip" onclick="nextCity()" title="Tap to switch city (No GPS needed)">Mumbai · 29°</span>
+              <button class="glass-pill cc-trigger-btn" onclick="openControlCenter()" title="Open iPhone Control Center (or swipe down from top)" aria-label="Open Control Center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <rect x="3" y="4.5" width="18" height="6.2" rx="3.1"/>
+                  <circle cx="15.8" cy="7.6" r="1.8" fill="currentColor" stroke="none"/>
+                  <rect x="3" y="13.3" width="18" height="6.2" rx="3.1"/>
+                  <circle cx="8.2" cy="16.4" r="1.8" fill="currentColor" stroke="none"/>
+                </svg>
+              </button>
+              <button class="glass-pill" onclick="nextTheme()">Wallpapers</button>
+              <button class="glass-pill" onclick="toggleLayout()">iPhone / iPad</button>
             </div>
           </div>
 
-          <div class="status-right">
-            <span class="city-chip" id="topCityChip" onclick="nextCity()" title="Tap to switch city (No GPS needed)">Mumbai · 29°</span>
-            <button class="glass-pill cc-trigger-btn" onclick="openControlCenter()" title="Open iPhone Control Center (or swipe down from top)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <rect x="3" y="4.5" width="18" height="6.2" rx="3.1"/>
-                <circle cx="15.8" cy="7.6" r="1.8" fill="currentColor" stroke="none"/>
-                <rect x="3" y="13.3" width="18" height="6.2" rx="3.1"/>
-                <circle cx="8.2" cy="16.4" r="1.8" fill="currentColor" stroke="none"/>
-              </svg>
-            </button>
-            <button class="glass-pill" onclick="nextTheme()">Wallpapers</button>
-            <button class="glass-pill" onclick="toggleLayout()">iPhone / iPad</button>
+          <div class="workspace">
+            <div class="widget-grid">
+              <div class="col-stack">
+                <div class="glass-card carplay-card" id="carplayCard">
+                  <div class="widget-header">
+                    <svg class="ios-app-svg"><use href="#ico-carplay"/></svg>
+                    <div>
+                      <div class="card-title">Apple CarPlay</div>
+                      <div class="card-sub" id="cpStatus">CarPlay ScorpioN · Ready</div>
+                    </div>
+                  </div>
+                  <div class="card-desc" id="cpDesc">Plug in iPhone via USB for auto-launch or tap below.</div>
+                  <div class="btn-row">
+                    <button class="ios-btn primary" id="cpBtn" onclick="flashIsland('Apple CarPlay', 'Opening CarPlay ScorpioN')">Open CarPlay</button>
+                    <button class="ios-btn" onclick="flashIsland('CarPlay Setup', 'Display · DSP Audio · USB')">Setup</button>
+                  </div>
+                </div>
+
+                <div class="glass-card media-card">
+                  <div class="widget-header">
+                    <svg class="ios-app-svg" style="width:52px;height:52px;"><use href="#ico-music"/></svg>
+                    <div style="overflow:hidden;">
+                      <div class="card-title" id="trackTitle" style="font-size:15.5px;">Blinding Lights</div>
+                      <div class="card-sub" id="trackArtist">The Weeknd · Apple Music</div>
+                    </div>
+                  </div>
+                  <canvas id="equalizer"></canvas>
+                  <div class="media-controls">
+                    <button class="media-btn" onclick="prevTrack()" aria-label="Previous">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="4" y="6" width="2.4" height="12" rx="1.2"/>
+                        <polygon points="14,6 6.5,12 14,18"/><polygon points="20.5,6 13,12 20.5,18"/>
+                      </svg>
+                    </button>
+                    <button class="media-btn play" id="playBtn" onclick="togglePlay()" aria-label="Play Pause">
+                      <svg id="playSvg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="5" width="4.4" height="14" rx="2"/><rect x="13.6" y="5" width="4.4" height="14" rx="2"/>
+                      </svg>
+                    </button>
+                    <button class="media-btn" onclick="nextTrack()" aria-label="Next">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="3.5,6 11,12 3.5,18"/><polygon points="10,6 17.5,12 10,18"/>
+                        <rect x="17.6" y="6" width="2.4" height="12" rx="1.2"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Center Hero: Luxury Pure-Analog Apple Watch Timepiece -->
+              <div class="glass-card hero-card" onclick="onHeroTap()" title="Tap to switch luxury Analog Dial (Meridian / Chrono / Minimal)">
+                <canvas id="cluster"></canvas>
+              </div>
+
+              <div class="col-stack">
+                <div class="glass-card weather-card" onclick="nextCity()" title="Tap to change City (No GPS Required)">
+                  <div class="weather-top">
+                    <div>
+                      <div id="wCity" style="font-size:13.5px;font-weight:700;">Mumbai</div>
+                      <div class="weather-temp" id="wTemp">29°</div>
+                    </div>
+                    <svg width="50" height="50" viewBox="0 0 60 60">
+                      <circle cx="38" cy="21" r="14" fill="#FFD60A" opacity="0.32"/>
+                      <circle cx="38" cy="21" r="10.5" fill="#FFD60A"/>
+                      <circle cx="23" cy="36" r="9.5" fill="rgba(255,255,255,0.95)"/>
+                      <circle cx="34" cy="34" r="11.5" fill="rgba(255,255,255,0.96)"/>
+                      <circle cx="44" cy="38" r="8" fill="rgba(255,255,255,0.94)"/>
+                      <rect x="17" y="36" width="32" height="10.5" rx="5.2" fill="rgba(255,255,255,0.96)"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div id="wCond" style="font-size:13px;font-weight:700;">Partly Cloudy</div>
+                    <div id="wHL" style="font-size:11px;opacity:0.86;">H:33°  L:24° · Feels 31°</div>
+                  </div>
+                </div>
+
+                <div class="glass-card cc-card">
+                  <div class="sliders-pair">
+                    <div class="ios-slider" id="brightnessSlider" title="Drag up or down to slide Screen Brightness">
+                      <div class="ios-slider-fill" id="brightnessFill" style="height:85%;"></div>
+                      <svg class="ios-slider-icon" id="brightnessIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/>
+                        <line x1="12" y1="2.2" x2="12" y2="5.2"/><line x1="12" y1="18.8" x2="12" y2="21.8"/>
+                        <line x1="2.2" y1="12" x2="5.2" y2="12"/><line x1="18.8" y1="12" x2="21.8" y2="12"/>
+                        <line x1="5.1" y1="5.1" x2="7.2" y2="7.2"/><line x1="16.8" y1="16.8" x2="18.9" y2="18.9"/>
+                        <line x1="18.9" y1="5.1" x2="16.8" y2="7.2"/><line x1="7.2" y1="16.8" x2="5.1" y2="18.9"/>
+                      </svg>
+                    </div>
+
+                    <div class="ios-slider" id="volumeSlider" title="Drag up or down to slide Volume">
+                      <div class="ios-slider-fill" id="volumeFill" style="height:68%;"></div>
+                      <svg class="ios-slider-icon" id="volumeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="3,9.5 7.2,9.5 12,5.2 12,18.8 7.2,14.5 3,14.5" fill="currentColor" stroke="none"/>
+                        <path id="volW1" d="M15.2 9.4 A3.8 3.8 0 0 1 15.2 14.6"/>
+                        <path id="volW2" d="M17.8 7.2 A7 7 0 0 1 17.8 16.8"/>
+                        <path id="volW3" d="M20.3 5.0 A10 10 0 0 1 20.3 19.0"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="cc-circles">
+                    <div class="cc-circle-wrap" onclick="cycleAnalogDial()">
+                      <div class="cc-circle active" id="clockTile">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                          <circle cx="12" cy="12" r="8.5"/>
+                          <line x1="12" y1="12" x2="12" y2="7.2"/>
+                          <line x1="12" y1="12" x2="15.8" y2="13.8"/>
+                        </svg>
+                      </div>
+                      <span class="cc-circle-lbl">Dial</span>
+                    </div>
+
+                    <div class="cc-circle-wrap" onclick="nextTheme()">
+                      <div class="cc-circle">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                          <circle cx="12" cy="12" r="8"/>
+                          <path d="M12 4 A8 8 0 0 1 12 20 Z" fill="currentColor"/>
+                        </svg>
+                      </div>
+                      <span class="cc-circle-lbl">Theme</span>
+                    </div>
+
+                    <div class="cc-circle-wrap" onclick="nextCity()">
+                      <div class="cc-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                          <rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.2"/>
+                          <rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2.2"/>
+                          <rect x="3.5" y="13.3" width="17" height="7.2" rx="2.2"/>
+                        </svg>
+                      </div>
+                      <span class="cc-circle-lbl">Widgets</span>
+                    </div>
+
+                    <div class="cc-circle-wrap" onclick="flashIsland('App Library', 'All Installed Car Apps')">
+                      <div class="cc-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                          <circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/>
+                          <circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/>
+                          <circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+                        </svg>
+                      </div>
+                      <span class="cc-circle-lbl">Apps</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="iphone-dock">
+              <div class="iphone-dock-item" onclick="flashIsland('Apple CarPlay', 'Opening CarPlay ScorpioN')">
+                <svg class="ios-app-svg"><use href="#ico-carplay"/></svg>
+                <div class="iphone-dock-lbl">CarPlay</div>
+              </div>
+              <div class="iphone-dock-item" onclick="flashIsland('Apple Maps', 'Opening Navigation')">
+                <svg class="ios-app-svg"><use href="#ico-maps"/></svg>
+                <div class="iphone-dock-lbl">Maps</div>
+              </div>
+              <div class="iphone-dock-item" onclick="flashIsland('Apple Music', 'Opening Music')">
+                <svg class="ios-app-svg"><use href="#ico-music"/></svg>
+                <div class="iphone-dock-lbl">Music</div>
+              </div>
+              <div class="iphone-dock-item" onclick="flashIsland('Phone', 'Opening Bluetooth Dialer')">
+                <svg class="ios-app-svg"><use href="#ico-phone"/></svg>
+                <div class="iphone-dock-lbl">Phone</div>
+              </div>
+              <div class="iphone-dock-item" onclick="nextTheme()">
+                <svg class="ios-app-svg"><use href="#ico-themes"/></svg>
+                <div class="iphone-dock-lbl">Themes</div>
+              </div>
+              <div class="iphone-dock-item" onclick="flashIsland('App Library', 'All Installed Apps')">
+                <svg class="ios-app-svg"><use href="#ico-library"/></svg>
+                <div class="iphone-dock-lbl">Apps</div>
+              </div>
+              <div class="iphone-home-bar"></div>
+            </div>
+
+            <div class="ipad-dock-zone">
+              <div class="ipad-dock">
+                <div class="dock-item" onclick="flashIsland('Apple CarPlay', 'Opening CarPlay ScorpioN')">
+                  <svg class="ios-app-svg"><use href="#ico-carplay"/></svg>
+                  <div class="dock-dot ready" id="dockCpDot"></div>
+                </div>
+                <div class="dock-item" onclick="flashIsland('Apple Maps', 'Opening Navigation')">
+                  <svg class="ios-app-svg"><use href="#ico-maps"/></svg>
+                  <div class="dock-dot"></div>
+                </div>
+                <div class="dock-item" onclick="flashIsland('Apple Music', 'Opening Music')">
+                  <svg class="ios-app-svg"><use href="#ico-music"/></svg>
+                  <div class="dock-dot"></div>
+                </div>
+                <div class="dock-item" onclick="flashIsland('Phone', 'Opening Dialer')">
+                  <svg class="ios-app-svg"><use href="#ico-phone"/></svg>
+                  <div class="dock-dot"></div>
+                </div>
+                <div class="dock-item" onclick="flashIsland('Settings', 'Analog Dial & Weather City')">
+                  <svg class="ios-app-svg"><use href="#ico-settings"/></svg>
+                  <div class="dock-dot"></div>
+                </div>
+                <div class="dock-divider"></div>
+                <div class="dock-item" onclick="nextTheme()">
+                  <svg class="ios-app-svg"><use href="#ico-themes"/></svg>
+                  <div class="dock-dot"></div>
+                </div>
+                <div class="dock-item" onclick="flashIsland('App Library', 'All Installed Apps')">
+                  <svg class="ios-app-svg"><use href="#ico-library"/></svg>
+                  <div class="dock-dot"></div>
+                </div>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
           </div>
         </div>
 
-        <div class="workspace">
-          <div class="widget-grid">
-            <div class="col-stack">
-              <div class="glass-card carplay-card" id="carplayCard">
-                <div class="widget-header">
-                  <svg class="ios-app-svg"><use href="#ico-carplay"/></svg>
-                  <div>
-                    <div class="card-title">Apple CarPlay</div>
-                    <div class="card-sub" id="cpStatus">CarPlay ScorpioN · Ready</div>
+        <!-- SWIPE-DOWN FULL IPHONE IOS 26 CONTROL CENTER OVERLAY -->
+        <div class="cc-overlay" id="ccOverlay" onclick="if (event.target === this) closeControlCenter()">
+          <div class="cc-sheet">
+            <div class="cc-sheet-header">
+              <div>
+                <div class="cc-sheet-title">Control Center</div>
+                <div class="cc-sheet-hint">Swipe up or tap outside to close</div>
+              </div>
+              <button class="glass-pill" onclick="closeControlCenter()">Done</button>
+            </div>
+
+            <div class="cc-deck">
+              <div class="glass-card cc-conn-card">
+                <div class="cc-big-circle-wrap" onclick="flashIsland('Wi-Fi / Hotspot', 'Opening Head-Unit Wi-Fi Settings')">
+                  <div class="cc-big-circle blue">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <path d="M3.5 9.2 A12 12 0 0 1 20.5 9.2"/>
+                      <path d="M6.8 12.8 A7.5 7.5 0 0 1 17.2 12.8"/>
+                      <path d="M10 16.2 A3.2 3.2 0 0 1 14 16.2"/>
+                      <circle cx="12" cy="19.2" r="1.4" fill="currentColor" stroke="none"/>
+                    </svg>
                   </div>
+                  <span class="cc-big-lbl">Hotspot</span>
                 </div>
-                <div class="card-desc" id="cpDesc">Plug in iPhone via USB for auto-launch or tap below.</div>
-                <div class="btn-row">
-                  <button class="ios-btn primary" id="cpBtn" onclick="flashIsland('Apple CarPlay', 'Opening CarPlay ScorpioN')">Open CarPlay</button>
-                  <button class="ios-btn" onclick="flashIsland('CarPlay Setup', 'Display · DSP Audio · USB')">Setup</button>
+
+                <div class="cc-big-circle-wrap" onclick="flashIsland('Bluetooth', 'Opening Head-Unit Bluetooth Settings')">
+                  <div class="cc-big-circle blue">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="7,7 17,17 12,21 12,3 17,7 7,17"/>
+                    </svg>
+                  </div>
+                  <span class="cc-big-lbl">Bluetooth</span>
+                </div>
+
+                <div class="cc-big-circle-wrap" onclick="closeControlCenter(); flashIsland('Apple CarPlay', 'Opening CarPlay ScorpioN')">
+                  <div class="cc-big-circle green">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                      <path d="M17.2 7.5 A7.4 7.4 0 1 0 17.2 16.5"/>
+                      <polygon points="10.5,8.5 17.2,12 10.5,15.5" fill="currentColor" stroke="none"/>
+                    </svg>
+                  </div>
+                  <span class="cc-big-lbl">CarPlay</span>
+                </div>
+
+                <div class="cc-big-circle-wrap" onclick="toggleDaylightFromCC()">
+                  <div class="cc-big-circle amber" id="ccDaylightCircle">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <circle cx="12" cy="12" r="7.8"/>
+                      <path d="M12 4.2 A7.8 7.8 0 0 1 12 19.8 Z" fill="currentColor"/>
+                    </svg>
+                  </div>
+                  <span class="cc-big-lbl" id="ccDaylightLbl">Daylight</span>
                 </div>
               </div>
 
-              <div class="glass-card media-card">
-                <div class="widget-header">
-                  <svg class="ios-app-svg" style="width:52px;height:52px;"><use href="#ico-music"/></svg>
-                  <div style="overflow:hidden;">
-                    <div class="card-title" id="trackTitle" style="font-size:15.5px;">Blinding Lights</div>
-                    <div class="card-sub" id="trackArtist">The Weeknd · Apple Music</div>
-                  </div>
-                </div>
-                <canvas id="equalizer"></canvas>
-                <div class="media-controls">
-                  <button class="media-btn" onclick="prevTrack()" aria-label="Previous">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <rect x="4" y="6" width="2.4" height="12" rx="1.2"/>
-                      <polygon points="14,6 6.5,12 14,18"/><polygon points="20.5,6 13,12 20.5,18"/>
-                    </svg>
-                  </button>
-                  <button class="media-btn play" id="playBtn" onclick="togglePlay()" aria-label="Play Pause">
-                    <svg id="playSvg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <rect x="6" y="5" width="4.4" height="14" rx="2"/><rect x="13.6" y="5" width="4.4" height="14" rx="2"/>
-                    </svg>
-                  </button>
-                  <button class="media-btn" onclick="nextTrack()" aria-label="Next">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <polygon points="3.5,6 11,12 3.5,18"/><polygon points="10,6 17.5,12 10,18"/>
-                      <rect x="17.6" y="6" width="2.4" height="12" rx="1.2"/>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Center Hero: Luxury Pure-Analog Apple Watch Timepiece -->
-            <div class="glass-card hero-card" onclick="onHeroTap()" title="Tap to switch luxury Analog Dial (Meridian / Chrono / Minimal)">
-              <canvas id="cluster"></canvas>
-            </div>
-
-            <div class="col-stack">
-              <div class="glass-card weather-card" onclick="nextCity()" title="Tap to change City (No GPS Required)">
-                <div class="weather-top">
-                  <div>
-                    <div id="wCity" style="font-size:13.5px;font-weight:700;">Mumbai</div>
-                    <div class="weather-temp" id="wTemp">29°</div>
-                  </div>
-                  <svg width="50" height="50" viewBox="0 0 60 60">
-                    <circle cx="38" cy="21" r="14" fill="#FFD60A" opacity="0.32"/>
-                    <circle cx="38" cy="21" r="10.5" fill="#FFD60A"/>
-                    <circle cx="23" cy="36" r="9.5" fill="rgba(255,255,255,0.95)"/>
-                    <circle cx="34" cy="34" r="11.5" fill="rgba(255,255,255,0.96)"/>
-                    <circle cx="44" cy="38" r="8" fill="rgba(255,255,255,0.94)"/>
-                    <rect x="17" y="36" width="32" height="10.5" rx="5.2" fill="rgba(255,255,255,0.96)"/>
+              <div class="cc-tall-sliders">
+                <div class="ios-slider" id="ccBrightnessSlider" title="Slide Screen Brightness">
+                  <div class="ios-slider-fill" id="ccBrightnessFill" style="height:85%;"></div>
+                  <svg class="ios-slider-icon" id="ccBrightnessIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/>
+                    <line x1="12" y1="2.2" x2="12" y2="5.2"/><line x1="12" y1="18.8" x2="12" y2="21.8"/>
+                    <line x1="2.2" y1="12" x2="5.2" y2="12"/><line x1="18.8" y1="12" x2="21.8" y2="12"/>
+                    <line x1="5.1" y1="5.1" x2="7.2" y2="7.2"/><line x1="16.8" y1="16.8" x2="18.9" y2="18.9"/>
+                    <line x1="18.9" y1="5.1" x2="16.8" y2="7.2"/><line x1="7.2" y1="16.8" x2="5.1" y2="18.9"/>
                   </svg>
                 </div>
-                <div>
-                  <div id="wCond" style="font-size:13px;font-weight:700;">Partly Cloudy</div>
-                  <div id="wHL" style="font-size:11px;opacity:0.86;">H:33°  L:24° · Feels 31°</div>
+
+                <div class="ios-slider" id="ccVolumeSlider" title="Slide Media Volume">
+                  <div class="ios-slider-fill" id="ccVolumeFill" style="height:68%;"></div>
+                  <svg class="ios-slider-icon" id="ccVolumeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="3,9.5 7.2,9.5 12,5.2 12,18.8 7.2,14.5 3,14.5" fill="currentColor" stroke="none"/>
+                    <path id="ccVolW1" d="M15.2 9.4 A3.8 3.8 0 0 1 15.2 14.6"/>
+                    <path id="ccVolW2" d="M17.8 7.2 A7 7 0 0 1 17.8 16.8"/>
+                    <path id="ccVolW3" d="M20.3 5.0 A10 10 0 0 1 20.3 19.0"/>
+                  </svg>
                 </div>
               </div>
 
-              <div class="glass-card cc-card">
-                <div class="sliders-pair">
-                  <div class="ios-slider" id="brightnessSlider" title="Drag up or down to slide Screen Brightness">
-                    <div class="ios-slider-fill" id="brightnessFill" style="height:85%;"></div>
-                    <svg class="ios-slider-icon" id="brightnessIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                      <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/>
-                      <line x1="12" y1="2.2" x2="12" y2="5.2"/><line x1="12" y1="18.8" x2="12" y2="21.8"/>
-                      <line x1="2.2" y1="12" x2="5.2" y2="12"/><line x1="18.8" y1="12" x2="21.8" y2="12"/>
-                      <line x1="5.1" y1="5.1" x2="7.2" y2="7.2"/><line x1="16.8" y1="16.8" x2="18.9" y2="18.9"/>
-                      <line x1="18.9" y1="5.1" x2="16.8" y2="7.2"/><line x1="7.2" y1="16.8" x2="5.1" y2="18.9"/>
-                    </svg>
+              <div class="cc-right-stack">
+                <div class="glass-card cc-media-mini">
+                  <div class="widget-header">
+                    <svg class="ios-app-svg" style="width:46px;height:46px;"><use href="#ico-music"/></svg>
+                    <div style="overflow:hidden;">
+                      <div class="card-title" id="ccTrackTitle" style="font-size:15.5px;">Blinding Lights</div>
+                      <div class="card-sub" id="ccTrackArtist">The Weeknd · Apple Music</div>
+                    </div>
                   </div>
-
-                  <div class="ios-slider" id="volumeSlider" title="Drag up or down to slide Volume">
-                    <div class="ios-slider-fill" id="volumeFill" style="height:68%;"></div>
-                    <svg class="ios-slider-icon" id="volumeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polygon points="3,9.5 7.2,9.5 12,5.2 12,18.8 7.2,14.5 3,14.5" fill="currentColor" stroke="none"/>
-                      <path id="volW1" d="M15.2 9.4 A3.8 3.8 0 0 1 15.2 14.6"/>
-                      <path id="volW2" d="M17.8 7.2 A7 7 0 0 1 17.8 16.8"/>
-                      <path id="volW3" d="M20.3 5.0 A10 10 0 0 1 20.3 19.0"/>
-                    </svg>
+                  <div class="media-controls">
+                    <button class="media-btn" onclick="prevTrack()" aria-label="Previous">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="4" y="6" width="2.4" height="12" rx="1.2"/>
+                        <polygon points="14,6 6.5,12 14,18"/><polygon points="20.5,6 13,12 20.5,18"/>
+                      </svg>
+                    </button>
+                    <button class="media-btn play" onclick="togglePlay()" aria-label="Play Pause">
+                      <svg id="ccPlaySvg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="5" width="4.4" height="14" rx="2"/><rect x="13.6" y="5" width="4.4" height="14" rx="2"/>
+                      </svg>
+                    </button>
+                    <button class="media-btn" onclick="nextTrack()" aria-label="Next">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="3.5,6 11,12 3.5,18"/><polygon points="10,6 17.5,12 10,18"/>
+                        <rect x="17.6" y="6" width="2.4" height="12" rx="1.2"/>
+                      </svg>
+                    </button>
                   </div>
                 </div>
 
-                <div class="cc-circles">
+                <div class="glass-card cc-quick-grid">
                   <div class="cc-circle-wrap" onclick="cycleAnalogDial()">
-                    <div class="cc-circle active" id="clockTile">
-                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                    <div class="cc-quick-circle accent">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
                         <circle cx="12" cy="12" r="8.5"/>
                         <line x1="12" y1="12" x2="12" y2="7.2"/>
                         <line x1="12" y1="12" x2="15.8" y2="13.8"/>
@@ -566,957 +483,48 @@
                     <span class="cc-circle-lbl">Dial</span>
                   </div>
 
-                  <div class="cc-circle-wrap" onclick="nextTheme()">
-                    <div class="cc-circle">
-                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-                        <circle cx="12" cy="12" r="8"/>
-                        <path d="M12 4 A8 8 0 0 1 12 20 Z" fill="currentColor"/>
-                      </svg>
-                    </div>
-                    <span class="cc-circle-lbl">Theme</span>
-                  </div>
-
                   <div class="cc-circle-wrap" onclick="nextCity()">
-                    <div class="cc-circle">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.2"/>
-                        <rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2.2"/>
-                        <rect x="3.5" y="13.3" width="17" height="7.2" rx="2.2"/>
+                    <div class="cc-quick-circle">
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="21,3 10.5,21 9.2,14.8 3,13.5"/>
                       </svg>
                     </div>
-                    <span class="cc-circle-lbl">Widgets</span>
+                    <span class="cc-circle-lbl" id="ccCityLbl">Mumbai</span>
                   </div>
 
-                  <div class="cc-circle-wrap" onclick="flashIsland('App Library', 'All Installed Car Apps')">
-                    <div class="cc-circle">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/>
-                        <circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/>
-                        <circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+                  <div class="cc-circle-wrap" onclick="toggleNightDim()">
+                    <div class="cc-quick-circle" id="ccDimCircle">
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.6 15.2 A7.6 7.6 0 0 1 8.8 5.4 A7.8 7.8 0 1 0 18.6 15.2 Z"/>
                       </svg>
                     </div>
-                    <span class="cc-circle-lbl">Apps</span>
+                    <span class="cc-circle-lbl">Night Dim</span>
+                  </div>
+
+                  <div class="cc-circle-wrap" onclick="closeControlCenter(); flashIsland('Settings', 'Analog Dial · Weather City · Layout')">
+                    <div class="cc-quick-circle">
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3.4"/>
+                        <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                    <span class="cc-circle-lbl">Settings</span>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="iphone-dock">
-            <div class="iphone-dock-item" onclick="flashIsland('Apple CarPlay', 'Opening CarPlay ScorpioN')">
-              <svg class="ios-app-svg"><use href="#ico-carplay"/></svg>
-              <div class="iphone-dock-lbl">CarPlay</div>
+            <div style="display:flex;justify-content:center;">
+              <div class="cc-grab-handle" onclick="closeControlCenter()" title="Tap or swipe up to close"></div>
             </div>
-            <div class="iphone-dock-item" onclick="flashIsland('Apple Maps', 'Opening Navigation')">
-              <svg class="ios-app-svg"><use href="#ico-maps"/></svg>
-              <div class="iphone-dock-lbl">Maps</div>
-            </div>
-            <div class="iphone-dock-item" onclick="flashIsland('Apple Music', 'Opening Music')">
-              <svg class="ios-app-svg"><use href="#ico-music"/></svg>
-              <div class="iphone-dock-lbl">Music</div>
-            </div>
-            <div class="iphone-dock-item" onclick="flashIsland('Phone', 'Opening Bluetooth Dialer')">
-              <svg class="ios-app-svg"><use href="#ico-phone"/></svg>
-              <div class="iphone-dock-lbl">Phone</div>
-            </div>
-            <div class="iphone-dock-item" onclick="nextTheme()">
-              <svg class="ios-app-svg"><use href="#ico-themes"/></svg>
-              <div class="iphone-dock-lbl">Themes</div>
-            </div>
-            <div class="iphone-dock-item" onclick="flashIsland('App Library', 'All Installed Apps')">
-              <svg class="ios-app-svg"><use href="#ico-library"/></svg>
-              <div class="iphone-dock-lbl">Apps</div>
-            </div>
-            <div class="iphone-home-bar"></div>
-          </div>
-
-          <div class="ipad-dock-zone">
-            <div class="ipad-dock">
-              <div class="dock-item" onclick="flashIsland('Apple CarPlay', 'Opening CarPlay ScorpioN')">
-                <svg class="ios-app-svg"><use href="#ico-carplay"/></svg>
-                <div class="dock-dot ready" id="dockCpDot"></div>
-              </div>
-              <div class="dock-item" onclick="flashIsland('Apple Maps', 'Opening Navigation')">
-                <svg class="ios-app-svg"><use href="#ico-maps"/></svg>
-                <div class="dock-dot"></div>
-              </div>
-              <div class="dock-item" onclick="flashIsland('Apple Music', 'Opening Music')">
-                <svg class="ios-app-svg"><use href="#ico-music"/></svg>
-                <div class="dock-dot"></div>
-              </div>
-              <div class="dock-item" onclick="flashIsland('Phone', 'Opening Dialer')">
-                <svg class="ios-app-svg"><use href="#ico-phone"/></svg>
-                <div class="dock-dot"></div>
-              </div>
-              <div class="dock-item" onclick="flashIsland('Settings', 'Analog Dial & Weather City')">
-                <svg class="ios-app-svg"><use href="#ico-settings"/></svg>
-                <div class="dock-dot"></div>
-              </div>
-              <div class="dock-divider"></div>
-              <div class="dock-item" onclick="nextTheme()">
-                <svg class="ios-app-svg"><use href="#ico-themes"/></svg>
-                <div class="dock-dot"></div>
-              </div>
-              <div class="dock-item" onclick="flashIsland('App Library', 'All Installed Apps')">
-                <svg class="ios-app-svg"><use href="#ico-library"/></svg>
-                <div class="dock-dot"></div>
-              </div>
-            </div>
-            <div class="home-indicator"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SWIPE-DOWN FULL IPHONE IOS 26 CONTROL CENTER OVERLAY -->
-      <div class="cc-overlay" id="ccOverlay" onclick="if (event.target === this) closeControlCenter()">
-        <div class="cc-sheet">
-          <div class="cc-sheet-header">
-            <div>
-              <div class="cc-sheet-title">Control Center</div>
-              <div class="cc-sheet-hint">Swipe up or tap outside to close</div>
-            </div>
-            <button class="glass-pill" onclick="closeControlCenter()">Done</button>
-          </div>
-
-          <div class="cc-deck">
-            <div class="glass-card cc-conn-card">
-              <div class="cc-big-circle-wrap" onclick="flashIsland('Wi-Fi / Hotspot', 'Opening Head-Unit Wi-Fi Settings')">
-                <div class="cc-big-circle blue">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                    <path d="M3.5 9.2 A12 12 0 0 1 20.5 9.2"/>
-                    <path d="M6.8 12.8 A7.5 7.5 0 0 1 17.2 12.8"/>
-                    <path d="M10 16.2 A3.2 3.2 0 0 1 14 16.2"/>
-                    <circle cx="12" cy="19.2" r="1.4" fill="currentColor" stroke="none"/>
-                  </svg>
-                </div>
-                <span class="cc-big-lbl">Hotspot</span>
-              </div>
-
-              <div class="cc-big-circle-wrap" onclick="flashIsland('Bluetooth', 'Opening Head-Unit Bluetooth Settings')">
-                <div class="cc-big-circle blue">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="7,7 17,17 12,21 12,3 17,7 7,17"/>
-                  </svg>
-                </div>
-                <span class="cc-big-lbl">Bluetooth</span>
-              </div>
-
-              <div class="cc-big-circle-wrap" onclick="closeControlCenter(); flashIsland('Apple CarPlay', 'Opening CarPlay ScorpioN')">
-                <div class="cc-big-circle green">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
-                    <path d="M17.2 7.5 A7.4 7.4 0 1 0 17.2 16.5"/>
-                    <polygon points="10.5,8.5 17.2,12 10.5,15.5" fill="currentColor" stroke="none"/>
-                  </svg>
-                </div>
-                <span class="cc-big-lbl">CarPlay</span>
-              </div>
-
-              <div class="cc-big-circle-wrap" onclick="toggleDaylightFromCC()">
-                <div class="cc-big-circle amber" id="ccDaylightCircle">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <circle cx="12" cy="12" r="7.8"/>
-                    <path d="M12 4.2 A7.8 7.8 0 0 1 12 19.8 Z" fill="currentColor"/>
-                  </svg>
-                </div>
-                <span class="cc-big-lbl" id="ccDaylightLbl">Daylight</span>
-              </div>
-            </div>
-
-            <div class="cc-tall-sliders">
-              <div class="ios-slider" id="ccBrightnessSlider" title="Slide Screen Brightness">
-                <div class="ios-slider-fill" id="ccBrightnessFill" style="height:85%;"></div>
-                <svg class="ios-slider-icon" id="ccBrightnessIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/>
-                  <line x1="12" y1="2.2" x2="12" y2="5.2"/><line x1="12" y1="18.8" x2="12" y2="21.8"/>
-                  <line x1="2.2" y1="12" x2="5.2" y2="12"/><line x1="18.8" y1="12" x2="21.8" y2="12"/>
-                  <line x1="5.1" y1="5.1" x2="7.2" y2="7.2"/><line x1="16.8" y1="16.8" x2="18.9" y2="18.9"/>
-                  <line x1="18.9" y1="5.1" x2="16.8" y2="7.2"/><line x1="7.2" y1="16.8" x2="5.1" y2="18.9"/>
-                </svg>
-              </div>
-
-              <div class="ios-slider" id="ccVolumeSlider" title="Slide Media Volume">
-                <div class="ios-slider-fill" id="ccVolumeFill" style="height:68%;"></div>
-                <svg class="ios-slider-icon" id="ccVolumeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="3,9.5 7.2,9.5 12,5.2 12,18.8 7.2,14.5 3,14.5" fill="currentColor" stroke="none"/>
-                  <path id="ccVolW1" d="M15.2 9.4 A3.8 3.8 0 0 1 15.2 14.6"/>
-                  <path id="ccVolW2" d="M17.8 7.2 A7 7 0 0 1 17.8 16.8"/>
-                  <path id="ccVolW3" d="M20.3 5.0 A10 10 0 0 1 20.3 19.0"/>
-                </svg>
-              </div>
-            </div>
-
-            <div class="cc-right-stack">
-              <div class="glass-card cc-media-mini">
-                <div class="widget-header">
-                  <svg class="ios-app-svg" style="width:46px;height:46px;"><use href="#ico-music"/></svg>
-                  <div style="overflow:hidden;">
-                    <div class="card-title" id="ccTrackTitle" style="font-size:15.5px;">Blinding Lights</div>
-                    <div class="card-sub" id="ccTrackArtist">The Weeknd · Apple Music</div>
-                  </div>
-                </div>
-                <div class="media-controls">
-                  <button class="media-btn" onclick="prevTrack()" aria-label="Previous">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <rect x="4" y="6" width="2.4" height="12" rx="1.2"/>
-                      <polygon points="14,6 6.5,12 14,18"/><polygon points="20.5,6 13,12 20.5,18"/>
-                    </svg>
-                  </button>
-                  <button class="media-btn play" onclick="togglePlay()" aria-label="Play Pause">
-                    <svg id="ccPlaySvg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <rect x="6" y="5" width="4.4" height="14" rx="2"/><rect x="13.6" y="5" width="4.4" height="14" rx="2"/>
-                    </svg>
-                  </button>
-                  <button class="media-btn" onclick="nextTrack()" aria-label="Next">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <polygon points="3.5,6 11,12 3.5,18"/><polygon points="10,6 17.5,12 10,18"/>
-                      <rect x="17.6" y="6" width="2.4" height="12" rx="1.2"/>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div class="glass-card cc-quick-grid">
-                <div class="cc-circle-wrap" onclick="cycleAnalogDial()">
-                  <div class="cc-quick-circle accent">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-                      <circle cx="12" cy="12" r="8.5"/>
-                      <line x1="12" y1="12" x2="12" y2="7.2"/>
-                      <line x1="12" y1="12" x2="15.8" y2="13.8"/>
-                    </svg>
-                  </div>
-                  <span class="cc-circle-lbl">Dial</span>
-                </div>
-
-                <div class="cc-circle-wrap" onclick="nextCity()">
-                  <div class="cc-quick-circle">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
-                      <polygon points="21,3 10.5,21 9.2,14.8 3,13.5"/>
-                    </svg>
-                  </div>
-                  <span class="cc-circle-lbl" id="ccCityLbl">Mumbai</span>
-                </div>
-
-                <div class="cc-circle-wrap" onclick="toggleNightDim()">
-                  <div class="cc-quick-circle" id="ccDimCircle">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M18.6 15.2 A7.6 7.6 0 0 1 8.8 5.4 A7.8 7.8 0 1 0 18.6 15.2 Z"/>
-                    </svg>
-                  </div>
-                  <span class="cc-circle-lbl">Night Dim</span>
-                </div>
-
-                <div class="cc-circle-wrap" onclick="closeControlCenter(); flashIsland('Settings', 'Analog Dial · Weather City · Layout')">
-                  <div class="cc-quick-circle">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="3.4"/>
-                      <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7" stroke-linecap="round"/>
-                    </svg>
-                  </div>
-                  <span class="cc-circle-lbl">Settings</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex;justify-content:center;">
-            <div class="cc-grab-handle" onclick="closeControlCenter()" title="Tap or swipe up to close"></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-<script>
-const THEMES = [
-  {
-    name: "iOS 26 Liquid Glass", isLight: false,
-    bg: ["#040817", "#0D1C45", "#22144C"], orbs: ["#0A84FF", "#BF5AF2", "#32ADE6"],
-    accent: "#0A84FF", accentBright: "#64D2FF", accentSecondary: "#5E5CE6",
-    glass: "rgba(22, 27, 44, 0.56)", elevated: "rgba(40, 48, 74, 0.68)",
-    dock: "rgba(20, 24, 40, 0.66)", sliderTrack: "rgba(10, 12, 20, 0.46)",
-    border: "rgba(255,255,255,0.22)", specular: "rgba(255,255,255,0.42)",
-    text: "#FFFFFF", textSub: "rgba(235,235,245,0.72)",
-    weather: "linear-gradient(155deg, rgba(25, 97, 208, 0.82), rgba(13, 43, 112, 0.80))",
-    homeBar: "rgba(255,255,255,0.62)", divider: "rgba(255,255,255,0.28)"
-  },
-  {
-    name: "iPhone 16 Pro Titanium", isLight: false,
-    bg: ["#0A0908", "#1D1814", "#2F231B"], orbs: ["#CFAF92", "#8F6A4A", "#E8D6C3"],
-    accent: "#D8B899", accentBright: "#F6E3CF", accentSecondary: "#9B7B5C",
-    glass: "rgba(30, 27, 25, 0.60)", elevated: "rgba(49, 44, 40, 0.72)",
-    dock: "rgba(26, 23, 21, 0.68)", sliderTrack: "rgba(14, 12, 10, 0.50)",
-    border: "rgba(255,244,232,0.22)", specular: "rgba(255,245,235,0.38)",
-    text: "#FFFFFF", textSub: "rgba(245,238,230,0.72)",
-    weather: "linear-gradient(155deg, rgba(64, 88, 128, 0.80), rgba(32, 42, 64, 0.82))",
-    homeBar: "rgba(255,245,235,0.58)", divider: "rgba(255,245,235,0.26)"
-  },
-  {
-    name: "iPhone 16 Ultramarine", isLight: false,
-    bg: ["#070B2A", "#152774", "#3D1862"], orbs: ["#3B82F6", "#FF375F", "#00C7BE"],
-    accent: "#32ADE6", accentBright: "#8CE7FF", accentSecondary: "#FF375F",
-    glass: "rgba(20, 26, 58, 0.54)", elevated: "rgba(38, 46, 92, 0.66)",
-    dock: "rgba(18, 24, 54, 0.64)", sliderTrack: "rgba(10, 12, 28, 0.48)",
-    border: "rgba(255,255,255,0.25)", specular: "rgba(255,255,255,0.46)",
-    text: "#FFFFFF", textSub: "rgba(235,240,255,0.76)",
-    weather: "linear-gradient(155deg, rgba(36, 114, 232, 0.82), rgba(44, 54, 152, 0.82))",
-    homeBar: "rgba(255,255,255,0.65)", divider: "rgba(255,255,255,0.30)"
-  },
-  {
-    name: "iOS 26 Daylight Glass", isLight: true,
-    bg: ["#DAE9FF", "#EAF2FF", "#F5E8FF"], orbs: ["#60A5FA", "#A78BFA", "#38BDF8"],
-    accent: "#007AFF", accentBright: "#32ADE6", accentSecondary: "#5856D6",
-    glass: "rgba(255, 255, 255, 0.72)", elevated: "rgba(255, 255, 255, 0.86)",
-    dock: "rgba(255, 255, 255, 0.78)", sliderTrack: "rgba(15, 23, 42, 0.20)",
-    border: "rgba(255,255,255,0.92)", specular: "rgba(255,255,255,0.98)",
-    text: "#0F172A", textSub: "rgba(15,23,42,0.66)",
-    weather: "linear-gradient(155deg, rgba(46, 134, 244, 0.90), rgba(32, 92, 206, 0.88))",
-    homeBar: "rgba(15,23,42,0.45)", divider: "rgba(15,23,42,0.24)"
-  },
-  {
-    name: "CarPlay Ultra Night", isLight: false,
-    bg: ["#000000", "#07080D", "#0F121C"], orbs: ["#0A84FF", "#30D158", "#64D2FF"],
-    accent: "#0A84FF", accentBright: "#FFFFFF", accentSecondary: "#30D158",
-    glass: "rgba(22, 24, 31, 0.78)", elevated: "rgba(34, 38, 48, 0.86)",
-    dock: "rgba(18, 20, 27, 0.86)", sliderTrack: "rgba(0, 0, 0, 0.56)",
-    border: "rgba(255,255,255,0.16)", specular: "rgba(255,255,255,0.28)",
-    text: "#FFFFFF", textSub: "rgba(235,235,245,0.66)",
-    weather: "linear-gradient(155deg, rgba(24, 52, 112, 0.86), rgba(12, 24, 56, 0.88))",
-    homeBar: "rgba(255,255,255,0.52)", divider: "rgba(255,255,255,0.24)"
-  }
-];
+  <div class="mobile-rotate-hint">Rotate phone to landscape for a bigger widescreen car view</div>
 
-const DIALS = [
-  { key: "meridian", label: "Apple Meridian" },
-  { key: "chrono", label: "Luxury Chrono" },
-  { key: "minimal", label: "Solar Minimal" }
-];
-const CITIES = [
-  { name: "Mumbai", temp: "29°", cond: "Partly Cloudy", hl: "H:33°  L:24° · Feels 31°" },
-  { name: "Ahmedabad", temp: "31°", cond: "Clear Sky", hl: "H:35°  L:21° · Feels 32°" },
-  { name: "New Delhi", temp: "24°", cond: "Mostly Clear", hl: "H:27°  L:13° · Feels 23°" },
-  { name: "Pune", temp: "27°", cond: "Fair", hl: "H:31°  L:19° · Feels 27°" },
-  { name: "Bengaluru", temp: "25°", cond: "Partly Cloudy", hl: "H:28°  L:18° · Feels 25°" }
-];
-const BADGES = ["SCORPIO-N Z8L", "SCORPIO-N Z8", "SCORPIO-N Z6", "SCORPIO-N Z4", "SCORPIO-N"];
-const TRACKS = [
-  ["Blinding Lights", "The Weeknd · Apple Music"],
-  ["Kesariya (Spatial Audio)", "Arijit Singh · Apple Music"],
-  ["Starboy", "The Weeknd · Daft Punk"]
-];
-
-let layoutMode = "iphone", heroMode = "clock", dialIdx = 0;
-let themeIdx = 0, lastDarkThemeIdx = 0, badgeIdx = 0, trackIdx = 0, cityIdx = 0;
-let usbConnected = false, isPlaying = true, islandTimer = null;
-let brightnessFrac = 0.85, preDimBrightness = 0.85, volumeFrac = 0.68, ccOpen = false;
-
-function syncBrightnessUI(frac, announce) {
-  brightnessFrac = Math.max(0.05, Math.min(1, frac));
-  const pct = `${(brightnessFrac * 100).toFixed(1)}%`;
-  ["brightnessFill", "ccBrightnessFill"].forEach(id => document.getElementById(id).style.height = pct);
-  ["brightnessIcon", "ccBrightnessIcon"].forEach(id => document.getElementById(id).classList.toggle("light-icon", brightnessFrac < 0.22));
-  document.getElementById("dimmer").style.opacity = ((1 - brightnessFrac) * 0.62).toFixed(2);
-  document.getElementById("ccDimCircle").classList.toggle("active", brightnessFrac <= 0.24);
-  if (announce) flashIsland("Display Brightness", `${Math.round(brightnessFrac * 100)}%`);
-}
-
-function syncVolumeUI(frac, announce) {
-  volumeFrac = Math.max(0, Math.min(1, frac));
-  const pct = `${(volumeFrac * 100).toFixed(1)}%`;
-  ["volumeFill", "ccVolumeFill"].forEach(id => document.getElementById(id).style.height = pct);
-  ["volumeIcon", "ccVolumeIcon"].forEach(id => document.getElementById(id).classList.toggle("light-icon", volumeFrac < 0.22));
-  ["", "cc"].forEach(prefix => {
-    const k = prefix ? prefix + "VolW" : "volW";
-    document.getElementById(k + "1").style.opacity = volumeFrac > 0.03 ? "1" : "0.15";
-    document.getElementById(k + "2").style.opacity = volumeFrac > 0.32 ? "1" : "0.15";
-    document.getElementById(k + "3").style.opacity = volumeFrac > 0.66 ? "1" : "0.15";
-  });
-  if (announce) flashIsland("Car Volume", `${Math.round(volumeFrac * 100)}%`);
-}
-
-function wireIosSlider(elId, onChange) {
-  const el = document.getElementById(elId);
-  let active = false;
-  function applyFromClientY(clientY) {
-    const rect = el.getBoundingClientRect();
-    const frac = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
-    onChange(frac);
-  }
-  el.addEventListener("pointerdown", e => {
-    e.stopPropagation();
-    active = true; el.classList.add("dragging"); el.setPointerCapture(e.pointerId); applyFromClientY(e.clientY);
-  });
-  el.addEventListener("pointermove", e => { if (active) { e.stopPropagation(); applyFromClientY(e.clientY); } });
-  const end = () => { active = false; el.classList.remove("dragging"); };
-  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
-}
-
-wireIosSlider("brightnessSlider", f => syncBrightnessUI(f, true));
-wireIosSlider("ccBrightnessSlider", f => syncBrightnessUI(f, true));
-wireIosSlider("volumeSlider", f => syncVolumeUI(f, true));
-wireIosSlider("ccVolumeSlider", f => syncVolumeUI(f, true));
-
-function openControlCenter() {
-  ccOpen = true;
-  document.getElementById("ccOverlay").classList.add("open");
-  document.getElementById("screen").classList.add("cc-open");
-}
-function closeControlCenter() {
-  ccOpen = false;
-  document.getElementById("ccOverlay").classList.remove("open");
-  document.getElementById("screen").classList.remove("cc-open");
-}
-function toggleControlCenter() { if (ccOpen) closeControlCenter(); else openControlCenter(); }
-function toggleDaylightFromCC() {
-  if (THEMES[themeIdx].isLight) setTheme(lastDarkThemeIdx);
-  else { lastDarkThemeIdx = themeIdx; setTheme(3); }
-}
-function toggleNightDim() {
-  if (brightnessFrac > 0.24) { preDimBrightness = brightnessFrac; syncBrightnessUI(0.18, true); }
-  else { syncBrightnessUI(Math.max(preDimBrightness, 0.72), true); }
-}
-
-(function wireSwipeGestures() {
-  const screenEl = document.getElementById("screen");
-  const ccEl = document.getElementById("ccOverlay");
-  let downX = 0, downY = 0, trackingDown = false;
-  let ccDownX = 0, ccDownY = 0, trackingUp = false;
-
-  screenEl.addEventListener("pointerdown", e => {
-    if (ccOpen || e.target.closest(".ios-slider")) return;
-    const rect = screenEl.getBoundingClientRect();
-    if (e.clientY - rect.top <= rect.height * 0.26) {
-      trackingDown = true; downX = e.clientX; downY = e.clientY;
-    }
-  });
-  screenEl.addEventListener("pointermove", e => {
-    if (!trackingDown || ccOpen) return;
-    const dx = e.clientX - downX, dy = e.clientY - downY;
-    if (dy >= 36 && dy > Math.abs(dx) * 1.35) { trackingDown = false; openControlCenter(); }
-  });
-  const endDown = () => { trackingDown = false; };
-  screenEl.addEventListener("pointerup", endDown); screenEl.addEventListener("pointercancel", endDown);
-
-  ccEl.addEventListener("pointerdown", e => {
-    if (!ccOpen || e.target.closest(".ios-slider")) return;
-    trackingUp = true; ccDownX = e.clientX; ccDownY = e.clientY;
-  });
-  ccEl.addEventListener("pointermove", e => {
-    if (!trackingUp || !ccOpen) return;
-    const dx = e.clientX - ccDownX, dy = e.clientY - ccDownY;
-    if (dy <= -38 && Math.abs(dy) > Math.abs(dx) * 1.35) { trackingUp = false; closeControlCenter(); }
-  });
-  const endUp = () => { trackingUp = false; };
-  ccEl.addEventListener("pointerup", endUp); ccEl.addEventListener("pointercancel", endUp);
-})();
-
-function setHeroMode(mode) {
-  heroMode = mode;
-  document.getElementById("btnClockHero").classList.toggle("active", mode === "clock");
-  document.getElementById("btnGpsHero").classList.toggle("active", mode === "gps");
-  flashIsland("Center Hero", mode === "clock" ? `Analog · ${DIALS[dialIdx].label}` : "GPS Speedometer");
-}
-
-function cycleAnalogDial() {
-  if (heroMode !== "clock") setHeroMode("clock");
-  dialIdx = (dialIdx + 1) % DIALS.length;
-  document.getElementById("btnCycleDial").textContent = `Dial: ${DIALS[dialIdx].label}`;
-  flashIsland("Analog Watch Dial", DIALS[dialIdx].label);
-}
-
-function onHeroTap() {
-  if (heroMode === "clock") cycleAnalogDial();
-  else flashIsland("GPS Cluster", "Demo Cruise Active");
-}
-
-function nextCity() {
-  cityIdx = (cityIdx + 1) % CITIES.length;
-  const c = CITIES[cityIdx];
-  document.getElementById("wCity").textContent = c.name;
-  document.getElementById("wTemp").textContent = c.temp;
-  document.getElementById("wCond").textContent = c.cond;
-  document.getElementById("wHL").textContent = c.hl;
-  document.getElementById("topCityChip").textContent = `${c.name} · ${c.temp}`;
-  document.getElementById("ccCityLbl").textContent = c.name;
-  flashIsland("Weather City (No GPS)", `${c.name} · ${c.temp} ${c.cond}`);
-}
-
-function setLayout(mode) {
-  layoutMode = mode;
-  document.getElementById("screen").classList.toggle("ipad-mode", mode === "ipad");
-  setTimeout(resizeCanvases, 30);
-  flashIsland("Display Style", mode === "ipad" ? "iPadOS 26 Floating Dock" : "iPhone 26 Full View");
-}
-function toggleLayout() { setLayout(layoutMode === "iphone" ? "ipad" : "iphone"); }
-
-function applyThemeVars() {
-  const t = THEMES[themeIdx], r = document.documentElement.style;
-  r.setProperty("--bg-1", t.bg[0]); r.setProperty("--bg-2", t.bg[1]); r.setProperty("--bg-3", t.bg[2]);
-  r.setProperty("--glass-bg", t.glass); r.setProperty("--glass-elevated", t.elevated);
-  r.setProperty("--dock-bg", t.dock); r.setProperty("--slider-track", t.sliderTrack);
-  r.setProperty("--glass-border", t.border); r.setProperty("--glass-specular", t.specular);
-  r.setProperty("--accent", t.accent); r.setProperty("--accent-bright", t.accentBright);
-  r.setProperty("--accent-secondary", t.accentSecondary); r.setProperty("--text-primary", t.text);
-  r.setProperty("--text-secondary", t.textSub); r.setProperty("--weather-grad", t.weather);
-  r.setProperty("--home-bar", t.homeBar); r.setProperty("--divider", t.divider);
-  document.getElementById("screen").classList.toggle("light-mode", t.isLight);
-  document.getElementById("ccDaylightCircle").className = "cc-big-circle " + (t.isLight ? "amber" : "indigo");
-  document.getElementById("ccDaylightLbl").textContent = t.isLight ? "Dark Mode" : "Daylight";
-}
-
-function setTheme(idx) {
-  themeIdx = idx;
-  if (!THEMES[idx].isLight) lastDarkThemeIdx = idx;
-  applyThemeVars();
-  Array.from(document.querySelectorAll(".toolbar-controls .sim-btn")).slice(4, 9)
-    .forEach((b, i) => b.classList.toggle("active", i === idx));
-  flashIsland("Theme", THEMES[idx].name);
-}
-function nextTheme() { setTheme((themeIdx + 1) % THEMES.length); }
-function cycleBadge() { badgeIdx = (badgeIdx + 1) % BADGES.length; document.getElementById("trimChip").textContent = BADGES[badgeIdx]; restoreIsland(); }
-
-function toggleUsb() {
-  usbConnected = !usbConnected;
-  const btn = document.getElementById("btnUsb"), card = document.getElementById("carplayCard");
-  const status = document.getElementById("cpStatus"), desc = document.getElementById("cpDesc");
-  const cpBtn = document.getElementById("cpBtn"), dot = document.getElementById("dockCpDot");
-  btn.classList.toggle("active", usbConnected);
-  btn.textContent = usbConnected ? "Unplug iPhone" : "Plug iPhone USB";
-  card.classList.toggle("highlighted", usbConnected);
-  dot.className = usbConnected ? "dock-dot connected" : "dock-dot ready";
-  if (usbConnected) {
-    status.textContent = "iPhone Connected · USB Ready";
-    desc.textContent = "Apple iPhone detected on USB (0x05AC). Tap to enter CarPlay immediately.";
-    cpBtn.textContent = "Enter CarPlay Now"; cpBtn.className = "ios-btn connected";
-  } else {
-    status.textContent = "CarPlay ScorpioN · Ready";
-    desc.textContent = "Plug in iPhone via USB for auto-launch or tap below.";
-    cpBtn.textContent = "Open CarPlay"; cpBtn.className = "ios-btn primary";
-  }
-  restoreIsland();
-}
-
-function togglePlay() {
-  isPlaying = !isPlaying;
-  const svgMarkup = isPlaying
-    ? '<rect x="6" y="5" width="4.4" height="14" rx="2"/><rect x="13.6" y="5" width="4.4" height="14" rx="2"/>'
-    : '<polygon points="7,5 20,12 7,19"/>';
-  document.getElementById("playSvg").innerHTML = svgMarkup;
-  document.getElementById("ccPlaySvg").innerHTML = svgMarkup;
-}
-function nextTrack() { trackIdx = (trackIdx + 1) % TRACKS.length; syncTrack(); }
-function prevTrack() { trackIdx = (trackIdx + TRACKS.length - 1) % TRACKS.length; syncTrack(); }
-function syncTrack() {
-  document.getElementById("trackTitle").textContent = TRACKS[trackIdx][0];
-  document.getElementById("trackArtist").textContent = TRACKS[trackIdx][1];
-  document.getElementById("ccTrackTitle").textContent = TRACKS[trackIdx][0];
-  document.getElementById("ccTrackArtist").textContent = TRACKS[trackIdx][1];
-  restoreIsland();
-}
-function flashIsland(title, detail) {
-  document.getElementById("islandDot").textContent = "●";
-  document.getElementById("islandPrimary").textContent = detail;
-  document.getElementById("islandSecondary").textContent = `${title} · ${BADGES[badgeIdx]}`;
-  clearTimeout(islandTimer);
-  islandTimer = setTimeout(restoreIsland, 2200);
-}
-function restoreIsland() {
-  const dot = document.getElementById("islandDot"), primary = document.getElementById("islandPrimary");
-  const secondary = document.getElementById("islandSecondary");
-  if (usbConnected) {
-    dot.textContent = "▶"; dot.style.background = "linear-gradient(135deg,#30D158,#00C7BE)";
-    primary.textContent = "iPhone Connected · CarPlay"; secondary.textContent = "Tap Dynamic Island to launch";
-  } else {
-    const t = THEMES[themeIdx];
-    dot.textContent = "♫"; dot.style.background = `linear-gradient(135deg,${t.accent},${t.accentSecondary})`;
-    primary.textContent = TRACKS[trackIdx][0]; secondary.textContent = `${BADGES[badgeIdx]} · CarPlay Ready`;
-  }
-}
-
-function updateClock() {
-  const now = new Date();
-  document.getElementById("clockTime").textContent = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
-  document.getElementById("clockDate").textContent = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-}
-updateClock();
-setInterval(updateClock, 15000);
-
-const bgCanvas = document.getElementById("backdrop"), bgCtx = bgCanvas.getContext("2d");
-const clCanvas = document.getElementById("cluster"), clCtx = clCanvas.getContext("2d");
-const eqCanvas = document.getElementById("equalizer"), eqCtx = eqCanvas.getContext("2d");
-
-function resizeCanvases() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  [bgCanvas, clCanvas, eqCanvas].forEach(c => {
-    const rect = c.getBoundingClientRect();
-    c.width = Math.max(1, Math.floor(rect.width * dpr));
-    c.height = Math.max(1, Math.floor(rect.height * dpr));
-    c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
-  });
-}
-window.addEventListener("resize", resizeCanvases);
-resizeCanvases();
-
-const blocks = Array.from({ length: 14 }, (_, i) => ({
-  x: ((i * 21 + 9) % 100) / 100, y: ((i * 27 + 13) % 90) / 100,
-  w: 62 + (i % 5) * 22, h: 40 + (i % 4) * 16, r: 15 + (i % 3) * 5,
-  vx: (0.009 + (i % 4) * 0.0036) * (0.5 + (i % 5) * 0.12) * (i % 2 === 0 ? 1 : -1),
-  vy: (0.003 + (i % 3) * 0.0018) * (i % 3 === 0 ? -1 : 1),
-  ang: ((i % 7) - 3) * 4.5, vang: ((i % 5) - 2) * 1.4,
-  depth: 0.48 + (i % 5) * 0.13, phase: i * 0.85
-}));
-
-let time = 0, speed = 0, lastTs = performance.now();
-function drawRoundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-
-function animate(ts) {
-  const dt = Math.min((ts - lastTs) / 1000, 0.05); lastTs = ts; time += dt;
-  speed += ((heroMode === "gps" ? 68 + 48 * Math.sin(time * 0.82) : 0) - speed) * Math.min(dt * 6, 1);
-  drawBackdrop(dt);
-  if (heroMode === "clock") drawLuxuryAnalogClock();
-  else drawSpeedCluster();
-  drawEqualizer();
-  requestAnimationFrame(animate);
-}
-
-function drawBackdrop(dt) {
-  const t = THEMES[themeIdx], w = bgCanvas.clientWidth, h = bgCanvas.clientHeight;
-  const grad = bgCtx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, t.bg[0]); grad.addColorStop(0.52, t.bg[1]); grad.addColorStop(1, t.bg[2]);
-  bgCtx.fillStyle = grad; bgCtx.fillRect(0, 0, w, h);
-
-  [
-    [w * (0.24 + 0.12 * Math.sin(time * 0.28)), h * (0.30 + 0.10 * Math.cos(time * 0.22)), w * 0.44, t.orbs[0]],
-    [w * (0.78 + 0.11 * Math.cos(time * 0.24)), h * (0.68 + 0.12 * Math.sin(time * 0.20)), w * 0.42, t.orbs[1]],
-    [w * (0.52 + 0.14 * Math.sin(time * 0.18 + 2)), h * (0.18 + 0.10 * Math.cos(time * 0.26)), w * 0.34, t.orbs[2]]
-  ].forEach(([cx, cy, rad, col]) => {
-    const g = bgCtx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-    g.addColorStop(0, col + (t.isLight ? "55" : "66")); g.addColorStop(0.5, col + "20"); g.addColorStop(1, col + "00");
-    bgCtx.fillStyle = g; bgCtx.beginPath(); bgCtx.arc(cx, cy, rad, 0, Math.PI * 2); bgCtx.fill();
-  });
-
-  const ribGrad = bgCtx.createLinearGradient(0, 0, w, 0);
-  ribGrad.addColorStop(0, "transparent"); ribGrad.addColorStop(0.25, t.orbs[0] + "66");
-  ribGrad.addColorStop(0.52, t.accentBright + "80"); ribGrad.addColorStop(0.80, t.orbs[1] + "66"); ribGrad.addColorStop(1, "transparent");
-  bgCtx.strokeStyle = ribGrad; bgCtx.lineCap = "round";
-  for (let r = 0; r < 5; r++) {
-    const baseY = h * (0.20 + r * 0.16); bgCtx.lineWidth = 2.0 + (r % 2) * 0.9; bgCtx.beginPath();
-    for (let s = 0; s <= 32; s++) {
-      const f = s / 32, x = f * w;
-      const y = baseY + Math.sin(f * Math.PI * 2.2 + time * (0.42 + r * 0.08) + r) * (24 + r * 6) + Math.cos(f * Math.PI * 1.1 - time * 0.25) * 14;
-      if (s === 0) bgCtx.moveTo(x, y); else bgCtx.lineTo(x, y);
-    }
-    bgCtx.stroke();
-  }
-
-  blocks.forEach(b => {
-    b.x += b.vx * dt; b.y += b.vy * dt; b.ang += b.vang * dt;
-    if (b.x > 1.16) b.x = -0.16; if (b.x < -0.16) b.x = 1.16;
-    if (b.y > 1.14) b.y = -0.14; if (b.y < -0.14) b.y = 1.14;
-    const bw = b.w * b.depth, bh = b.h * b.depth, br = Math.min(b.r * b.depth, Math.min(bw, bh) * 0.45);
-    const pulse = 0.74 + 0.26 * Math.sin(time * 1.1 + b.phase);
-    bgCtx.save(); bgCtx.translate(b.x * w, b.y * h); bgCtx.rotate((b.ang * Math.PI) / 180);
-    drawRoundRect(bgCtx, -bw / 2, -bh / 2, bw, bh, br);
-    bgCtx.fillStyle = `rgba(255,255,255,${(t.isLight ? 0.34 : 0.11) * b.depth * pulse})`; bgCtx.fill();
-    bgCtx.strokeStyle = `rgba(255,255,255,${(t.isLight ? 0.65 : 0.26) * b.depth * pulse})`; bgCtx.lineWidth = 1.1; bgCtx.stroke();
-    bgCtx.restore();
-  });
-}
-
-function drawDateWindow(cx, cy, dialR, t, now) {
-  const bw = dialR * 0.34, bh = dialR * 0.21;
-  drawRoundRect(clCtx, cx - bw / 2, cy - bh / 2, bw, bh, 7);
-  clCtx.fillStyle = t.isLight ? "rgba(255,255,255,0.9)" : "rgba(18,24,38,0.65)";
-  clCtx.fill();
-  clCtx.strokeStyle = t.border; clCtx.lineWidth = 1; clCtx.stroke();
-  const wk = now.toLocaleDateString("en-IN", { weekday: "short" }).toUpperCase();
-  const day = now.getDate().toString();
-  clCtx.textAlign = "center";
-  clCtx.font = `700 ${Math.max(8.5, dialR * 0.088)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  clCtx.fillStyle = "#FF9F0A";
-  clCtx.fillText(wk, cx - bw * 0.18, cy + 3.2);
-  clCtx.font = `700 ${Math.max(9.5, dialR * 0.105)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  clCtx.fillStyle = t.text;
-  clCtx.fillText(day, cx + bw * 0.25, cy + 3.6);
-}
-
-function drawSubDial(sx, sy, sr, t, now) {
-  clCtx.fillStyle = t.isLight ? "rgba(15,23,42,0.14)" : "rgba(0,0,0,0.42)";
-  clCtx.beginPath(); clCtx.arc(sx, sy, sr, 0, Math.PI * 2); clCtx.fill();
-  clCtx.strokeStyle = t.specular; clCtx.lineWidth = 0.8; clCtx.stroke();
-
-  const sec = now.getSeconds() + now.getMilliseconds() / 1000;
-  clCtx.lineCap = "round"; clCtx.lineWidth = 1.8;
-  clCtx.strokeStyle = usbConnected ? "#30D158" : t.accentBright;
-  clCtx.beginPath(); clCtx.arc(sx, sy, sr * 0.78, -Math.PI / 2, -Math.PI / 2 + (sec / 60) * Math.PI * 2); clCtx.stroke();
-
-  clCtx.textAlign = "center";
-  clCtx.font = `700 ${Math.max(8, sr * 0.5)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  clCtx.fillStyle = t.text;
-  clCtx.fillText(now.getHours() < 12 ? "AM" : "PM", sx, sy + sr * 0.18);
-}
-
-function draw24hSubDial(sx, sy, sr, t, now) {
-  clCtx.fillStyle = t.isLight ? "rgba(15,23,42,0.12)" : "rgba(0,0,0,0.42)";
-  clCtx.beginPath(); clCtx.arc(sx, sy, sr, 0, Math.PI * 2); clCtx.fill();
-  clCtx.strokeStyle = t.specular; clCtx.lineWidth = 0.8; clCtx.stroke();
-  const h24 = now.getHours() + now.getMinutes() / 60;
-  const a = (h24 * 15 - 90) * Math.PI / 180;
-  clCtx.lineCap = "round"; clCtx.lineWidth = 1.6; clCtx.strokeStyle = t.accentBright;
-  clCtx.beginPath(); clCtx.moveTo(sx, sy); clCtx.lineTo(sx + Math.cos(a) * sr * 0.68, sy + Math.sin(a) * sr * 0.68); clCtx.stroke();
-  clCtx.fillStyle = t.accentBright; clCtx.beginPath(); clCtx.arc(sx, sy, 2, 0, Math.PI * 2); clCtx.fill();
-  clCtx.textAlign = "center"; clCtx.font = `700 ${Math.max(7.5, sr * 0.38)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  clCtx.fillStyle = t.textSub; clCtx.fillText("24H", sx, sy + sr * 0.56);
-}
-
-function drawSculptedHand(cx, cy, deg, len, tail, baseW, tipW, outerCol, lumeCol, shadowCol) {
-  function traceHand() {
-    clCtx.beginPath();
-    clCtx.moveTo(-baseW * 0.72, tail);
-    clCtx.lineTo(-baseW, -len * 0.16);
-    clCtx.lineTo(-tipW, -len);
-    clCtx.lineTo(0, -len - tipW * 1.6);
-    clCtx.lineTo(tipW, -len);
-    clCtx.lineTo(baseW, -len * 0.16);
-    clCtx.lineTo(baseW * 0.72, tail);
-    clCtx.closePath();
-  }
-  clCtx.save();
-  clCtx.translate(cx, cy + 3);
-  clCtx.rotate(deg * Math.PI / 180);
-  traceHand(); clCtx.fillStyle = shadowCol; clCtx.fill();
-  clCtx.restore();
-
-  clCtx.save();
-  clCtx.translate(cx, cy);
-  clCtx.rotate(deg * Math.PI / 180);
-  traceHand(); clCtx.fillStyle = outerCol; clCtx.fill();
-  clCtx.lineCap = "round"; clCtx.lineWidth = Math.max(1.2, baseW * 0.54);
-  clCtx.strokeStyle = lumeCol;
-  clCtx.beginPath(); clCtx.moveTo(0, -len * 0.24); clCtx.lineTo(0, -len * 0.84); clCtx.stroke();
-  clCtx.restore();
-}
-
-function drawLuxuryAnalogClock() {
-  const t = THEMES[themeIdx], w = clCanvas.clientWidth, h = clCanvas.clientHeight;
-  clCtx.clearRect(0, 0, w, h);
-  const now = new Date();
-  const cx = w * 0.5, cy = h * 0.455;
-  const dialR = Math.min(w * 0.435, h * 0.395);
-  const innerR = dialR * 0.942;
-  const dial = DIALS[dialIdx];
-
-  // 1. Breathing ambient radial aura
-  const breath = 0.82 + 0.18 * Math.sin(time * 1.25);
-  const aura = clCtx.createRadialGradient(cx, cy, dialR * 0.55, cx, cy, dialR * 1.32);
-  const auraCol = usbConnected ? "#30D158" : t.accent;
-  aura.addColorStop(0, auraCol + (t.isLight ? "2C" : "4C"));
-  aura.addColorStop(0.65, t.accentSecondary + "1C");
-  aura.addColorStop(1, "transparent");
-  clCtx.save(); clCtx.globalAlpha = breath;
-  clCtx.fillStyle = aura; clCtx.beginPath(); clCtx.arc(cx, cy, dialR * 1.3, 0, Math.PI * 2); clCtx.fill();
-  clCtx.restore();
-
-  // 2. Drop shadow beneath watch case
-  clCtx.fillStyle = t.isLight ? "rgba(15,23,42,0.18)" : "rgba(0,0,0,0.58)";
-  clCtx.beginPath(); clCtx.arc(cx, cy + 5, dialR * 1.01, 0, Math.PI * 2); clCtx.fill();
-
-  // 3. Chamfered brushed-metal / crystal watch case bezel
-  const bezelG = clCtx.createLinearGradient(cx - dialR, cy - dialR, cx + dialR, cy + dialR);
-  if (t.isLight) {
-    bezelG.addColorStop(0, "#FFFFFF"); bezelG.addColorStop(0.38, "#D4E0F2");
-    bezelG.addColorStop(0.68, "#FFFFFF"); bezelG.addColorStop(1, "#A5B6D0");
-  } else {
-    bezelG.addColorStop(0, "rgba(255,255,255,0.72)"); bezelG.addColorStop(0.32, t.accentBright + "76");
-    bezelG.addColorStop(0.70, "rgba(255,255,255,0.18)"); bezelG.addColorStop(1, "rgba(255,255,255,0.48)");
-  }
-  clCtx.fillStyle = bezelG; clCtx.beginPath(); clCtx.arc(cx, cy, dialR, 0, Math.PI * 2); clCtx.fill();
-
-  clCtx.fillStyle = t.isLight ? "rgba(15,23,42,0.16)" : "rgba(0,0,0,0.75)";
-  clCtx.beginPath(); clCtx.arc(cx, cy, innerR + 1.4, 0, Math.PI * 2); clCtx.fill();
-
-  // 4. Recessed sunburst sapphire dial plate
-  const dialG = clCtx.createRadialGradient(cx - dialR * 0.16, cy - dialR * 0.22, 0, cx, cy, dialR * 1.12);
-  if (t.isLight) {
-    dialG.addColorStop(0, "#FAFCFF"); dialG.addColorStop(0.62, "#E9F0FA"); dialG.addColorStop(1, "#D5E1F2");
-  } else {
-    dialG.addColorStop(0, dial.key === "minimal" ? t.bg[1] : "#1A2540");
-    dialG.addColorStop(0.62, "#0B1121"); dialG.addColorStop(1, "#04060D");
-  }
-  clCtx.fillStyle = dialG; clCtx.beginPath(); clCtx.arc(cx, cy, innerR, 0, Math.PI * 2); clCtx.fill();
-
-  // Inner depth vignette
-  const vig = clCtx.createRadialGradient(cx, cy, innerR * 0.78, cx, cy, innerR);
-  vig.addColorStop(0, "transparent");
-  vig.addColorStop(1, t.isLight ? "rgba(15,23,42,0.14)" : "rgba(0,0,0,0.48)");
-  clCtx.fillStyle = vig; clCtx.beginPath(); clCtx.arc(cx, cy, innerR, 0, Math.PI * 2); clCtx.fill();
-
-  clCtx.strokeStyle = t.isLight ? "rgba(15,23,42,0.15)" : "rgba(255,255,255,0.14)";
-  clCtx.lineWidth = 0.85; clCtx.beginPath(); clCtx.arc(cx, cy, innerR * 0.82, 0, Math.PI * 2); clCtx.stroke();
-
-  // 5. Dial faces (100% Pure Analog)
-  clCtx.lineCap = "round";
-  if (dial.key === "meridian") {
-    for (let i = 0; i < 60; i++) {
-      const a = (i * 6 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
-      const isH = i % 5 === 0, isC = i % 15 === 0;
-      if (isH) {
-        const rO = innerR * 0.935, rI = innerR * (isC ? 0.775 : 0.815);
-        clCtx.lineWidth = isC ? 4.4 : 3.0;
-        clCtx.strokeStyle = t.isLight ? "#1E293B" : "rgba(240,245,255,0.92)";
-        clCtx.beginPath(); clCtx.moveTo(cx + ca * rI, cy + sa * rI); clCtx.lineTo(cx + ca * rO, cy + sa * rO); clCtx.stroke();
-        if (isC) {
-          clCtx.lineWidth = 1.6; clCtx.strokeStyle = t.isLight ? t.accent : t.accentBright;
-          clCtx.beginPath(); clCtx.moveTo(cx + ca * (rI + 2.5), cy + sa * (rI + 2.5)); clCtx.lineTo(cx + ca * (rO - 2.5), cy + sa * (rO - 2.5)); clCtx.stroke();
-        }
-      } else {
-        clCtx.lineWidth = 0.95; clCtx.strokeStyle = t.isLight ? "rgba(15,23,42,0.28)" : "rgba(255,255,255,0.34)";
-        clCtx.beginPath(); clCtx.moveTo(cx + ca * innerR * 0.885, cy + sa * innerR * 0.885); clCtx.lineTo(cx + ca * innerR * 0.935, cy + sa * innerR * 0.935); clCtx.stroke();
-      }
-    }
-    clCtx.textAlign = "center"; clCtx.fillStyle = t.text;
-    clCtx.font = `700 ${Math.round(innerR * 0.185)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-    const numR = innerR * 0.635;
-    clCtx.fillText("12", cx, cy - numR + 7); clCtx.fillText("9", cx - numR, cy + 7); clCtx.fillText("6", cx, cy + numR + 7);
-    clCtx.font = "700 9px -apple-system, BlinkMacSystemFont, sans-serif";
-    clCtx.fillStyle = t.textSub; clCtx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.31);
-    drawDateWindow(cx + innerR * 0.455, cy, innerR, t, now);
-    drawSubDial(cx, cy + innerR * 0.315, innerR * 0.155, t, now);
-  } else if (dial.key === "chrono") {
-    for (let i = 0; i < 60; i++) {
-      const a = (i * 6 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), is5 = i % 5 === 0;
-      clCtx.lineWidth = is5 ? 2.2 : 0.9;
-      clCtx.strokeStyle = i === 0 ? "#FF9F0A" : is5 ? t.text : t.textSub;
-      clCtx.beginPath(); clCtx.moveTo(cx + ca * innerR * (is5 ? 0.84 : 0.895), cy + sa * innerR * (is5 ? 0.84 : 0.895));
-      clCtx.lineTo(cx + ca * innerR * 0.94, cy + sa * innerR * 0.94); clCtx.stroke();
-    }
-    clCtx.textAlign = "center"; clCtx.font = `700 ${Math.round(innerR * 0.105)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-    for (let m = 5; m <= 60; m += 5) {
-      const a = (m * 6 - 90) * Math.PI / 180;
-      clCtx.fillStyle = m === 60 ? "#FF9F0A" : t.textSub;
-      clCtx.fillText(m.toString().padStart(2, "0"), cx + Math.cos(a) * innerR * 0.725, cy + Math.sin(a) * innerR * 0.725 + 4);
-    }
-    clCtx.font = "700 9px -apple-system, BlinkMacSystemFont, sans-serif";
-    clCtx.fillStyle = t.text; clCtx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.36);
-    draw24hSubDial(cx - innerR * 0.37, cy, innerR * 0.185, t, now);
-    drawDateWindow(cx + innerR * 0.38, cy, innerR, t, now);
-    drawSubDial(cx, cy + innerR * 0.38, innerR * 0.185, t, now);
-  } else {
-    clCtx.lineWidth = 2; clCtx.strokeStyle = (usbConnected ? "#30D158" : t.accentBright) + "82";
-    clCtx.beginPath(); clCtx.arc(cx, cy, innerR * 0.90, 0, Math.PI * 2); clCtx.stroke();
-    for (let i = 0; i < 12; i++) {
-      const a = (i * 30 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), isC = i % 3 === 0;
-      clCtx.lineWidth = isC ? 3.6 : 2.0; clCtx.strokeStyle = isC ? t.text : t.textSub;
-      clCtx.beginPath(); clCtx.moveTo(cx + ca * innerR * (isC ? 0.70 : 0.76), cy + sa * innerR * (isC ? 0.70 : 0.76));
-      clCtx.lineTo(cx + ca * innerR * 0.855, cy + sa * innerR * 0.855); clCtx.stroke();
-    }
-    clCtx.textAlign = "center"; clCtx.font = "700 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    clCtx.fillStyle = t.textSub; clCtx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.32);
-    clCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    clCtx.fillStyle = "#FF9F0A";
-    clCtx.fillText(now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }).toUpperCase(), cx, cy + innerR * 0.42);
-  }
-
-  // 6. Sculpted floating luxury watch hands
-  const sec = now.getSeconds() + now.getMilliseconds() / 1000;
-  const minV = now.getMinutes() + sec / 60;
-  const hrV = (now.getHours() % 12) + minV / 60;
-  const outerCol = t.isLight ? "#0F172A" : "#F4F7FF";
-  const lumeCol = t.isLight ? "rgba(255,255,255,0.88)" : t.accentBright;
-  const shadowCol = t.isLight ? "rgba(15,23,42,0.18)" : "rgba(0,0,0,0.48)";
-
-  drawSculptedHand(cx, cy, hrV * 30, innerR * 0.52, innerR * 0.10, 4.2, 1.8, outerCol, lumeCol, shadowCol);
-  drawSculptedHand(cx, cy, minV * 6, innerR * 0.77, innerR * 0.12, 3.2, 1.2, outerCol, lumeCol, shadowCol);
-
-  // Sweeping Apple International Orange second hand + counterbalance ring
-  const secRad = (sec * 6) * Math.PI / 180;
-  clCtx.save(); clCtx.translate(cx, cy + 2.2); clCtx.rotate(secRad);
-  clCtx.strokeStyle = shadowCol; clCtx.lineWidth = 1.8;
-  clCtx.beginPath(); clCtx.moveTo(0, innerR * 0.20); clCtx.lineTo(0, -innerR * 0.85); clCtx.stroke();
-  clCtx.restore();
-
-  clCtx.save(); clCtx.translate(cx, cy); clCtx.rotate(secRad);
-  clCtx.strokeStyle = "#FF6B00"; clCtx.lineWidth = 1.75;
-  clCtx.beginPath(); clCtx.moveTo(0, innerR * 0.19); clCtx.lineTo(0, -innerR * 0.855); clCtx.stroke();
-  clCtx.fillStyle = t.isLight ? "#E9F0FA" : "#0A0F1D";
-  clCtx.beginPath(); clCtx.arc(0, innerR * 0.145, 3.3, 0, Math.PI * 2); clCtx.fill();
-  clCtx.strokeStyle = "#FF6B00"; clCtx.lineWidth = 1.6; clCtx.stroke();
-  clCtx.restore();
-
-  // 3-layer polished center pinion jewel
-  clCtx.fillStyle = outerCol; clCtx.beginPath(); clCtx.arc(cx, cy, 5.6, 0, Math.PI * 2); clCtx.fill();
-  clCtx.fillStyle = "#FF6B00"; clCtx.beginPath(); clCtx.arc(cx, cy, 4.1, 0, Math.PI * 2); clCtx.fill();
-  clCtx.fillStyle = t.isLight ? "#fff" : "#0A0D14"; clCtx.beginPath(); clCtx.arc(cx, cy, 1.8, 0, Math.PI * 2); clCtx.fill();
-
-  // 7. Curved sapphire crystal sheen highlight
-  clCtx.save();
-  clCtx.beginPath(); clCtx.arc(cx, cy, innerR, 0, Math.PI * 2); clCtx.clip();
-  const sheenG = clCtx.createLinearGradient(cx - innerR * 0.85, cy - innerR * 0.95, cx + innerR * 0.35, cy + innerR * 0.35);
-  sheenG.addColorStop(0, t.isLight ? "rgba(255,255,255,0.44)" : "rgba(255,255,255,0.16)");
-  sheenG.addColorStop(0.45, "rgba(255,255,255,0.04)");
-  sheenG.addColorStop(0.82, "transparent");
-  clCtx.fillStyle = sheenG;
-  clCtx.beginPath(); clCtx.ellipse(cx - innerR * 0.06, cy - innerR * 0.49, innerR * 0.98, innerR * 0.62, 0, 0, Math.PI * 2); clCtx.fill();
-  clCtx.restore();
-
-  clCtx.strokeStyle = t.specular; clCtx.lineWidth = 1.0;
-  clCtx.beginPath(); clCtx.arc(cx, cy, dialR - 0.5, 0, Math.PI * 2); clCtx.stroke();
-
-  // 8. Bottom status pill
-  const c = CITIES[cityIdx];
-  const statusStr = usbConnected ? "iPhone Connected · CarPlay Active" : `${c.name} · ${c.temp} · ${dial.label}`;
-  clCtx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
-  clCtx.textAlign = "center";
-  const pw = Math.min(w - 26, clCtx.measureText(statusStr).width + 32), ph = 25, py = h * 0.905;
-  drawRoundRect(clCtx, cx - pw / 2, py - ph / 2, pw, ph, ph / 2);
-  clCtx.fillStyle = usbConnected ? "rgba(48,209,88,0.22)" : t.elevated; clCtx.fill();
-  clCtx.strokeStyle = usbConnected ? "#30D158" : t.border; clCtx.lineWidth = 1; clCtx.stroke();
-  clCtx.fillStyle = usbConnected ? "#30D158" : t.accent;
-  clCtx.beginPath(); clCtx.arc(cx - pw / 2 + 13, py, 3.6, 0, Math.PI * 2); clCtx.fill();
-  clCtx.fillStyle = t.text; clCtx.fillText(statusStr, cx + 4, py + 3.8);
-}
-
-function drawSpeedCluster() {
-  const t = THEMES[themeIdx], w = clCanvas.clientWidth, h = clCanvas.clientHeight;
-  clCtx.clearRect(0, 0, w, h);
-  const cx = w * 0.5, cy = h * 0.44, radius = Math.max(60, Math.min(w, h) * 0.39);
-  const startDeg = 148, sweepDeg = 244, frac = Math.min(Math.max(speed / 220, 0), 1);
-  const startRad = (startDeg * Math.PI) / 180, endRad = ((startDeg + sweepDeg) * Math.PI) / 180;
-  const activeEndRad = ((startDeg + sweepDeg * frac) * Math.PI) / 180;
-  clCtx.lineCap = "round"; clCtx.lineWidth = 13.5;
-  clCtx.strokeStyle = t.isLight ? "rgba(15,23,42,0.11)" : "rgba(255,255,255,0.14)";
-  clCtx.beginPath(); clCtx.arc(cx, cy, radius, startRad, endRad); clCtx.stroke();
-  if (frac > 0.005) {
-    const g = clCtx.createLinearGradient(cx - radius, cy + radius, cx + radius, cy - radius);
-    g.addColorStop(0, t.accentSecondary); g.addColorStop(0.55, t.accent); g.addColorStop(1, t.accentBright);
-    clCtx.lineWidth = 13; clCtx.strokeStyle = g;
-    clCtx.beginPath(); clCtx.arc(cx, cy, radius, startRad, activeEndRad); clCtx.stroke();
-  }
-  clCtx.textAlign = "center";
-  clCtx.fillStyle = t.textSub; clCtx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
-  clCtx.fillText(BADGES[badgeIdx], cx, cy - radius * 0.42);
-  clCtx.fillStyle = t.text; clCtx.font = "700 66px -apple-system, BlinkMacSystemFont, sans-serif";
-  clCtx.fillText(Math.round(speed).toString(), cx, cy + radius * 0.14);
-  clCtx.fillStyle = t.accent; clCtx.font = "600 13px -apple-system, BlinkMacSystemFont, sans-serif";
-  clCtx.fillText("km/h  ·  Optional GPS", cx, cy + radius * 0.32);
-}
-
-function drawEqualizer() {
-  const t = THEMES[themeIdx], w = eqCanvas.clientWidth, h = eqCanvas.clientHeight;
-  eqCtx.clearRect(0, 0, w, h);
-  const bars = 24, gap = 3.2, bw = (w - gap * (bars - 1)) / bars;
-  for (let i = 0; i < bars; i++) {
-    const phase = i * 0.52;
-    const amp = isPlaying ? 0.22 + 0.72 * Math.abs(Math.sin(time * (2.6 + (i % 4) * 0.5) + phase)) : 0.16;
-    const bh = Math.max(5, h * amp), x = i * (bw + gap), y = (h - bh) * 0.5;
-    eqCtx.fillStyle = i % 3 === 0 ? t.accentBright : t.accent;
-    drawRoundRect(eqCtx, x, y, bw, bh, bw / 2); eqCtx.fill();
-  }
-}
-
-applyThemeVars();
-syncBrightnessUI(brightnessFrac, false);
-syncVolumeUI(volumeFrac, false);
-requestAnimationFrame(animate);
-</script>
+  <script src="preview.js"></script>
 </body>
 </html>
