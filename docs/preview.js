@@ -59,7 +59,9 @@ const THEMES = [
 const DIALS = [
   { key: "meridian", label: "Apple Meridian" },
   { key: "chrono", label: "Luxury Chrono" },
-  { key: "minimal", label: "Solar Minimal" }
+  { key: "minimal", label: "Solar Minimal" },
+  { key: "sport_chrono", label: "Sport Chrono" },
+  { key: "ultra_night", label: "Ultra Wayfinder" }
 ];
 
 const CITIES = [
@@ -70,12 +72,16 @@ const CITIES = [
   { name: "Bengaluru", temp: "25°", cond: "Partly Cloudy", hl: "H:28°  L:18° · Feels 25°" }
 ];
 
-const BADGES = ["SCORPIO-N Z8L", "SCORPIO-N Z8", "SCORPIO-N Z6", "SCORPIO-N Z4", "SCORPIO-N"];
+const BADGES = ["SCORPIO-N"];
 const TRACKS = [
   ["Blinding Lights", "The Weeknd · Apple Music"],
   ["Kesariya (Spatial Audio)", "Arijit Singh · Apple Music"],
   ["Starboy", "The Weeknd · Daft Punk"]
 ];
+
+const SPORT_RED = "#E11D48";
+const ULTRA_CRIMSON = "#FF3B30";
+const ULTRA_CRIMSON_BRIGHT = "#FF6961";
 
 const isEmbed = new URLSearchParams(window.location.search).get("embed") === "1";
 if (isEmbed) document.body.classList.add("embed-mode");
@@ -84,6 +90,7 @@ let layoutMode = "iphone", heroMode = "clock", dialIdx = 0;
 let themeIdx = 0, lastDarkThemeIdx = 0, badgeIdx = 0, trackIdx = 0, cityIdx = 0;
 let usbConnected = false, isPlaying = true, islandTimer = null;
 let brightnessFrac = 0.85, preDimBrightness = 0.85, volumeFrac = 0.68, ccOpen = false;
+let oledOpen = false, oledElapsed = 0;
 let currentScale = 1;
 
 function updateResponsiveScale() {
@@ -159,6 +166,7 @@ wireIosSlider("volumeSlider", f => syncVolumeUI(f, true));
 wireIosSlider("ccVolumeSlider", f => syncVolumeUI(f, true));
 
 function openControlCenter() {
+  if (oledOpen) closeOledNightClock();
   ccOpen = true;
   document.getElementById("ccOverlay").classList.add("open");
   document.getElementById("screen").classList.add("cc-open");
@@ -178,6 +186,21 @@ function toggleNightDim() {
   else { syncBrightnessUI(Math.max(preDimBrightness, 0.72), true); }
 }
 
+function openOledNightClock() {
+  if (ccOpen) closeControlCenter();
+  oledOpen = true;
+  oledElapsed = 0;
+  document.getElementById("oledOverlay").classList.add("open");
+  document.getElementById("oledWakeHint").classList.remove("dimmed");
+  resizeCanvases();
+}
+function closeOledNightClock() {
+  if (!oledOpen) return;
+  oledOpen = false;
+  document.getElementById("oledOverlay").classList.remove("open");
+  flashIsland("OLED Night Clock", "Woke up · Brightness restored");
+}
+
 (function wireSwipeGestures() {
   const screenEl = document.getElementById("screen");
   const ccEl = document.getElementById("ccOverlay");
@@ -185,14 +208,14 @@ function toggleNightDim() {
   let ccDownX = 0, ccDownY = 0, trackingUp = false;
 
   screenEl.addEventListener("pointerdown", e => {
-    if (ccOpen || e.target.closest(".ios-slider")) return;
+    if (ccOpen || oledOpen || e.target.closest(".ios-slider")) return;
     const rect = screenEl.getBoundingClientRect();
     if (e.clientY - rect.top <= rect.height * 0.28) {
       trackingDown = true; downX = e.clientX; downY = e.clientY;
     }
   });
   screenEl.addEventListener("pointermove", e => {
-    if (!trackingDown || ccOpen) return;
+    if (!trackingDown || ccOpen || oledOpen) return;
     const dx = e.clientX - downX, dy = e.clientY - downY;
     const threshold = Math.max(16, 36 * currentScale);
     if (dy >= threshold && dy > Math.abs(dx) * 1.25) { trackingDown = false; openControlCenter(); }
@@ -275,12 +298,11 @@ function setTheme(idx) {
   themeIdx = idx;
   if (!THEMES[idx].isLight) lastDarkThemeIdx = idx;
   applyThemeVars();
-  Array.from(document.querySelectorAll(".toolbar-controls .sim-btn")).slice(4, 9)
+  document.querySelectorAll(".toolbar-controls .theme-btn")
     .forEach((b, i) => b.classList.toggle("active", i === idx));
   flashIsland("Theme", THEMES[idx].name);
 }
 function nextTheme() { setTheme((themeIdx + 1) % THEMES.length); }
-function cycleBadge() { badgeIdx = (badgeIdx + 1) % BADGES.length; document.getElementById("trimChip").textContent = BADGES[badgeIdx]; restoreIsland(); }
 
 function toggleUsb() {
   usbConnected = !usbConnected;
@@ -353,10 +375,12 @@ setInterval(updateClock, 15000);
 const bgCanvas = document.getElementById("backdrop"), bgCtx = bgCanvas.getContext("2d");
 const clCanvas = document.getElementById("cluster"), clCtx = clCanvas.getContext("2d");
 const eqCanvas = document.getElementById("equalizer"), eqCtx = eqCanvas.getContext("2d");
+const oledCanvas = document.getElementById("oledClockCanvas"), oledCtx = oledCanvas.getContext("2d");
 
 function resizeCanvases() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  [bgCanvas, clCanvas, eqCanvas].forEach(c => {
+  [bgCanvas, clCanvas, eqCanvas, oledCanvas].forEach(c => {
+    if (!c) return;
     const w = c.clientWidth || 1;
     const h = c.clientHeight || 1;
     c.width = Math.max(1, Math.floor(w * dpr));
@@ -389,10 +413,23 @@ function drawRoundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y
 function animate(ts) {
   const dt = Math.min((ts - lastTs) / 1000, 0.05); lastTs = ts; time += dt;
   speed += ((heroMode === "gps" ? 68 + 48 * Math.sin(time * 0.82) : 0) - speed) * Math.min(dt * 6, 1);
-  drawBackdrop(dt);
-  if (heroMode === "clock") drawLuxuryAnalogClock();
-  else drawSpeedCluster();
-  drawEqualizer();
+
+  if (oledOpen) {
+    oledElapsed += dt;
+    const angle = (oledElapsed / 90) * Math.PI * 2;
+    const dx = Math.sin(angle) * 22;
+    const dy = Math.sin(angle * 2) * 11;
+    oledCanvas.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    if (oledElapsed > 3.5) {
+      document.getElementById("oledWakeHint").classList.add("dimmed");
+    }
+    drawLuxuryAnalogClock(oledCtx, oledCanvas.clientWidth, oledCanvas.clientHeight, true);
+  } else {
+    drawBackdrop(dt);
+    if (heroMode === "clock") drawLuxuryAnalogClock(clCtx, clCanvas.clientWidth, clCanvas.clientHeight, false);
+    else drawSpeedCluster();
+    drawEqualizer();
+  }
   requestAnimationFrame(animate);
 }
 
@@ -441,246 +478,325 @@ function drawBackdrop(dt) {
   });
 }
 
-function drawDateWindow(cx, cy, dialR, t, now) {
+function drawDateWindow(ctx, cx, cy, dialR, t, now, accentCol, forceDark) {
+  const darkPlate = forceDark || !t.isLight;
   const bw = dialR * 0.34, bh = dialR * 0.21;
-  drawRoundRect(clCtx, cx - bw / 2, cy - bh / 2, bw, bh, 7);
-  clCtx.fillStyle = t.isLight ? "rgba(255,255,255,0.9)" : "rgba(18,24,38,0.65)";
-  clCtx.fill();
-  clCtx.strokeStyle = t.border; clCtx.lineWidth = 1; clCtx.stroke();
+  drawRoundRect(ctx, cx - bw / 2, cy - bh / 2, bw, bh, 7);
+  ctx.fillStyle = darkPlate ? "rgba(14,18,28,0.72)" : "rgba(255,255,255,0.9)";
+  ctx.fill();
+  ctx.strokeStyle = forceDark ? "rgba(255,255,255,0.28)" : t.border; ctx.lineWidth = 1; ctx.stroke();
   const wk = now.toLocaleDateString("en-IN", { weekday: "short" }).toUpperCase();
   const day = now.getDate().toString();
-  clCtx.textAlign = "center";
-  clCtx.font = `700 ${Math.max(8.5, dialR * 0.088)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  clCtx.fillStyle = "#FF9F0A";
-  clCtx.fillText(wk, cx - bw * 0.18, cy + 3.2);
-  clCtx.font = `700 ${Math.max(9.5, dialR * 0.105)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  clCtx.fillStyle = t.text;
-  clCtx.fillText(day, cx + bw * 0.25, cy + 3.6);
+  ctx.textAlign = "center";
+  ctx.font = `700 ${Math.max(8.5, dialR * 0.088)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+  ctx.fillStyle = accentCol || "#FF9F0A";
+  ctx.fillText(wk, cx - bw * 0.18, cy + 3.2);
+  ctx.font = `700 ${Math.max(9.5, dialR * 0.105)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+  ctx.fillStyle = darkPlate ? "#FFFFFF" : t.text;
+  ctx.fillText(day, cx + bw * 0.25, cy + 3.6);
 }
 
-function drawSubDial(sx, sy, sr, t, now) {
-  clCtx.fillStyle = t.isLight ? "rgba(15,23,42,0.14)" : "rgba(0,0,0,0.42)";
-  clCtx.beginPath(); clCtx.arc(sx, sy, sr, 0, Math.PI * 2); clCtx.fill();
-  clCtx.strokeStyle = t.specular; clCtx.lineWidth = 0.8; clCtx.stroke();
+function drawSubDial(ctx, sx, sy, sr, t, now, accentOverride, forceDark) {
+  const darkPlate = forceDark || !t.isLight;
+  ctx.fillStyle = darkPlate ? "rgba(0,0,0,0.46)" : "rgba(15,23,42,0.14)";
+  ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = t.specular; ctx.lineWidth = 0.8; ctx.stroke();
 
   const sec = now.getSeconds() + now.getMilliseconds() / 1000;
-  clCtx.lineCap = "round"; clCtx.lineWidth = 1.8;
-  clCtx.strokeStyle = usbConnected ? "#30D158" : t.accentBright;
-  clCtx.beginPath(); clCtx.arc(sx, sy, sr * 0.78, -Math.PI / 2, -Math.PI / 2 + (sec / 60) * Math.PI * 2); clCtx.stroke();
+  ctx.lineCap = "round"; ctx.lineWidth = 1.8;
+  ctx.strokeStyle = accentOverride || (usbConnected ? "#30D158" : t.accentBright);
+  ctx.beginPath(); ctx.arc(sx, sy, sr * 0.78, -Math.PI / 2, -Math.PI / 2 + (sec / 60) * Math.PI * 2); ctx.stroke();
 
-  clCtx.textAlign = "center";
-  clCtx.font = `700 ${Math.max(8, sr * 0.5)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  clCtx.fillStyle = t.text;
-  clCtx.fillText(now.getHours() < 12 ? "AM" : "PM", sx, sy + sr * 0.18);
+  ctx.textAlign = "center";
+  ctx.font = `700 ${Math.max(8, sr * 0.5)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+  ctx.fillStyle = darkPlate ? "#FFFFFF" : t.text;
+  ctx.fillText(now.getHours() < 12 ? "AM" : "PM", sx, sy + sr * 0.18);
 }
 
-function draw24hSubDial(sx, sy, sr, t, now) {
-  clCtx.fillStyle = t.isLight ? "rgba(15,23,42,0.12)" : "rgba(0,0,0,0.42)";
-  clCtx.beginPath(); clCtx.arc(sx, sy, sr, 0, Math.PI * 2); clCtx.fill();
-  clCtx.strokeStyle = t.specular; clCtx.lineWidth = 0.8; clCtx.stroke();
+function draw24hSubDial(ctx, sx, sy, sr, t, now, forceDark) {
+  const darkPlate = forceDark || !t.isLight;
+  ctx.fillStyle = darkPlate ? "rgba(0,0,0,0.46)" : "rgba(15,23,42,0.12)";
+  ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = t.specular; ctx.lineWidth = 0.8; ctx.stroke();
   const h24 = now.getHours() + now.getMinutes() / 60;
   const a = (h24 * 15 - 90) * Math.PI / 180;
-  clCtx.lineCap = "round"; clCtx.lineWidth = 1.6; clCtx.strokeStyle = t.accentBright;
-  clCtx.beginPath(); clCtx.moveTo(sx, sy); clCtx.lineTo(sx + Math.cos(a) * sr * 0.68, sy + Math.sin(a) * sr * 0.68); clCtx.stroke();
-  clCtx.fillStyle = t.accentBright; clCtx.beginPath(); clCtx.arc(sx, sy, 2, 0, Math.PI * 2); clCtx.fill();
-  clCtx.textAlign = "center"; clCtx.font = `700 ${Math.max(7.5, sr * 0.38)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-  clCtx.fillStyle = t.textSub; clCtx.fillText("24H", sx, sy + sr * 0.56);
+  ctx.lineCap = "round"; ctx.lineWidth = 1.6; ctx.strokeStyle = t.accentBright;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * sr * 0.68, sy + Math.sin(a) * sr * 0.68); ctx.stroke();
+  ctx.fillStyle = t.accentBright; ctx.beginPath(); ctx.arc(sx, sy, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = "center"; ctx.font = `700 ${Math.max(7.5, sr * 0.38)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+  ctx.fillStyle = darkPlate ? "rgba(235,240,255,0.7)" : t.textSub; ctx.fillText("24H", sx, sy + sr * 0.56);
 }
 
-function drawSculptedHand(cx, cy, deg, len, tail, baseW, tipW, outerCol, lumeCol, shadowCol) {
+function drawSculptedHand(ctx, cx, cy, deg, len, tail, baseW, tipW, outerCol, lumeCol, shadowCol) {
   function traceHand() {
-    clCtx.beginPath();
-    clCtx.moveTo(-baseW * 0.72, tail);
-    clCtx.lineTo(-baseW, -len * 0.16);
-    clCtx.lineTo(-tipW, -len);
-    clCtx.lineTo(0, -len - tipW * 1.6);
-    clCtx.lineTo(tipW, -len);
-    clCtx.lineTo(baseW, -len * 0.16);
-    clCtx.lineTo(baseW * 0.72, tail);
-    clCtx.closePath();
+    ctx.beginPath();
+    ctx.moveTo(-baseW * 0.72, tail);
+    ctx.lineTo(-baseW, -len * 0.16);
+    ctx.lineTo(-tipW, -len);
+    ctx.lineTo(0, -len - tipW * 1.6);
+    ctx.lineTo(tipW, -len);
+    ctx.lineTo(baseW, -len * 0.16);
+    ctx.lineTo(baseW * 0.72, tail);
+    ctx.closePath();
   }
-  clCtx.save();
-  clCtx.translate(cx, cy + 3);
-  clCtx.rotate(deg * Math.PI / 180);
-  traceHand(); clCtx.fillStyle = shadowCol; clCtx.fill();
-  clCtx.restore();
+  ctx.save();
+  ctx.translate(cx, cy + 3);
+  ctx.rotate(deg * Math.PI / 180);
+  traceHand(); ctx.fillStyle = shadowCol; ctx.fill();
+  ctx.restore();
 
-  clCtx.save();
-  clCtx.translate(cx, cy);
-  clCtx.rotate(deg * Math.PI / 180);
-  traceHand(); clCtx.fillStyle = outerCol; clCtx.fill();
-  clCtx.lineCap = "round"; clCtx.lineWidth = Math.max(1.2, baseW * 0.54);
-  clCtx.strokeStyle = lumeCol;
-  clCtx.beginPath(); clCtx.moveTo(0, -len * 0.24); clCtx.lineTo(0, -len * 0.84); clCtx.stroke();
-  clCtx.restore();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(deg * Math.PI / 180);
+  traceHand(); ctx.fillStyle = outerCol; ctx.fill();
+  ctx.lineCap = "round"; ctx.lineWidth = Math.max(1.2, baseW * 0.54);
+  ctx.strokeStyle = lumeCol;
+  ctx.beginPath(); ctx.moveTo(0, -len * 0.24); ctx.lineTo(0, -len * 0.84); ctx.stroke();
+  ctx.restore();
 }
 
-function drawLuxuryAnalogClock() {
-  const t = THEMES[themeIdx], w = clCanvas.clientWidth, h = clCanvas.clientHeight;
-  clCtx.clearRect(0, 0, w, h);
+function drawLuxuryAnalogClock(ctx, w, h, ambientOled) {
+  const t = ambientOled && THEMES[themeIdx].isLight ? THEMES[4] : THEMES[themeIdx];
+  ctx.clearRect(0, 0, w, h);
   const now = new Date();
-  const cx = w * 0.5, cy = h * 0.455;
-  const dialR = Math.min(w * 0.435, h * 0.395);
+  const cx = w * 0.5, cy = ambientOled ? h * 0.48 : h * 0.455;
+  const dialR = Math.min(w * 0.435, h * (ambientOled ? 0.435 : 0.395));
   const innerR = dialR * 0.942;
   const dial = DIALS[dialIdx];
+  const isUltraNight = dial.key === "ultra_night";
+  const isSport = dial.key === "sport_chrono";
+  const darkPlate = ambientOled || isUltraNight || isSport || !t.isLight;
 
-  const breath = 0.82 + 0.18 * Math.sin(time * 1.25);
-  const aura = clCtx.createRadialGradient(cx, cy, dialR * 0.55, cx, cy, dialR * 1.32);
-  const auraCol = usbConnected ? "#30D158" : t.accent;
-  aura.addColorStop(0, auraCol + (t.isLight ? "2C" : "4C"));
-  aura.addColorStop(0.65, t.accentSecondary + "1C");
-  aura.addColorStop(1, "transparent");
-  clCtx.save(); clCtx.globalAlpha = breath;
-  clCtx.fillStyle = aura; clCtx.beginPath(); clCtx.arc(cx, cy, dialR * 1.3, 0, Math.PI * 2); clCtx.fill();
-  clCtx.restore();
+  if (!ambientOled) {
+    const breath = 0.82 + 0.18 * Math.sin(time * 1.25);
+    const aura = ctx.createRadialGradient(cx, cy, dialR * 0.55, cx, cy, dialR * 1.32);
+    const auraCol = isUltraNight ? ULTRA_CRIMSON : isSport ? SPORT_RED : usbConnected ? "#30D158" : t.accent;
+    aura.addColorStop(0, auraCol + (t.isLight ? "2C" : "4C"));
+    aura.addColorStop(0.65, t.accentSecondary + "1C");
+    aura.addColorStop(1, "transparent");
+    ctx.save(); ctx.globalAlpha = breath;
+    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(cx, cy, dialR * 1.3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
-  clCtx.fillStyle = t.isLight ? "rgba(15,23,42,0.18)" : "rgba(0,0,0,0.58)";
-  clCtx.beginPath(); clCtx.arc(cx, cy + 5, dialR * 1.01, 0, Math.PI * 2); clCtx.fill();
+    ctx.fillStyle = t.isLight ? "rgba(15,23,42,0.18)" : "rgba(0,0,0,0.58)";
+    ctx.beginPath(); ctx.arc(cx, cy + 5, dialR * 1.01, 0, Math.PI * 2); ctx.fill();
+  }
 
-  const bezelG = clCtx.createLinearGradient(cx - dialR, cy - dialR, cx + dialR, cy + dialR);
-  if (t.isLight) {
+  const bezelG = ctx.createLinearGradient(cx - dialR, cy - dialR, cx + dialR, cy + dialR);
+  if (isUltraNight) {
+    bezelG.addColorStop(0, "#381214"); bezelG.addColorStop(0.5, "#190708"); bezelG.addColorStop(1, "#3A1012");
+  } else if (isSport) {
+    bezelG.addColorStop(0, "#646978"); bezelG.addColorStop(0.42, "#242730"); bezelG.addColorStop(1, "#4D5160");
+  } else if (!darkPlate) {
     bezelG.addColorStop(0, "#FFFFFF"); bezelG.addColorStop(0.38, "#D4E0F2");
     bezelG.addColorStop(0.68, "#FFFFFF"); bezelG.addColorStop(1, "#A5B6D0");
   } else {
-    bezelG.addColorStop(0, "rgba(255,255,255,0.72)"); bezelG.addColorStop(0.32, t.accentBright + "76");
-    bezelG.addColorStop(0.70, "rgba(255,255,255,0.18)"); bezelG.addColorStop(1, "rgba(255,255,255,0.48)");
+    bezelG.addColorStop(0, ambientOled ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.72)");
+    bezelG.addColorStop(0.32, ambientOled ? "rgba(90,100,120,0.24)" : t.accentBright + "76");
+    bezelG.addColorStop(0.70, "rgba(255,255,255,0.12)");
+    bezelG.addColorStop(1, ambientOled ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.48)");
   }
-  clCtx.fillStyle = bezelG; clCtx.beginPath(); clCtx.arc(cx, cy, dialR, 0, Math.PI * 2); clCtx.fill();
+  ctx.fillStyle = bezelG; ctx.beginPath(); ctx.arc(cx, cy, dialR, 0, Math.PI * 2); ctx.fill();
 
-  clCtx.fillStyle = t.isLight ? "rgba(15,23,42,0.16)" : "rgba(0,0,0,0.75)";
-  clCtx.beginPath(); clCtx.arc(cx, cy, innerR + 1.4, 0, Math.PI * 2); clCtx.fill();
+  ctx.fillStyle = !darkPlate ? "rgba(15,23,42,0.16)" : "rgba(0,0,0,0.85)";
+  ctx.beginPath(); ctx.arc(cx, cy, innerR + 1.4, 0, Math.PI * 2); ctx.fill();
 
-  const dialG = clCtx.createRadialGradient(cx - dialR * 0.16, cy - dialR * 0.22, 0, cx, cy, dialR * 1.12);
-  if (t.isLight) {
+  const dialG = ctx.createRadialGradient(cx - dialR * 0.16, cy - dialR * 0.22, 0, cx, cy, dialR * 1.12);
+  if (ambientOled || isUltraNight) {
+    dialG.addColorStop(0, "#0A0A0D"); dialG.addColorStop(0.7, "#030305"); dialG.addColorStop(1, "#000000");
+  } else if (isSport) {
+    dialG.addColorStop(0, "#1E222B"); dialG.addColorStop(0.65, "#101218"); dialG.addColorStop(1, "#06070A");
+  } else if (!darkPlate) {
     dialG.addColorStop(0, "#FAFCFF"); dialG.addColorStop(0.62, "#E9F0FA"); dialG.addColorStop(1, "#D5E1F2");
   } else {
     dialG.addColorStop(0, dial.key === "minimal" ? t.bg[1] : "#1A2540");
     dialG.addColorStop(0.62, "#0B1121"); dialG.addColorStop(1, "#04060D");
   }
-  clCtx.fillStyle = dialG; clCtx.beginPath(); clCtx.arc(cx, cy, innerR, 0, Math.PI * 2); clCtx.fill();
+  ctx.fillStyle = dialG; ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2); ctx.fill();
 
-  const vig = clCtx.createRadialGradient(cx, cy, innerR * 0.78, cx, cy, innerR);
+  const vig = ctx.createRadialGradient(cx, cy, innerR * 0.78, cx, cy, innerR);
   vig.addColorStop(0, "transparent");
-  vig.addColorStop(1, t.isLight ? "rgba(15,23,42,0.14)" : "rgba(0,0,0,0.48)");
-  clCtx.fillStyle = vig; clCtx.beginPath(); clCtx.arc(cx, cy, innerR, 0, Math.PI * 2); clCtx.fill();
+  vig.addColorStop(1, !darkPlate ? "rgba(15,23,42,0.14)" : "rgba(0,0,0,0.52)");
+  ctx.fillStyle = vig; ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2); ctx.fill();
 
-  clCtx.strokeStyle = t.isLight ? "rgba(15,23,42,0.15)" : "rgba(255,255,255,0.14)";
-  clCtx.lineWidth = 0.85; clCtx.beginPath(); clCtx.arc(cx, cy, innerR * 0.82, 0, Math.PI * 2); clCtx.stroke();
+  ctx.strokeStyle = isUltraNight ? "rgba(255,59,48,0.28)" : !darkPlate ? "rgba(15,23,42,0.15)" : "rgba(255,255,255,0.14)";
+  ctx.lineWidth = 0.85; ctx.beginPath(); ctx.arc(cx, cy, innerR * 0.82, 0, Math.PI * 2); ctx.stroke();
 
-  clCtx.lineCap = "round";
+  ctx.lineCap = "round";
   if (dial.key === "meridian") {
     for (let i = 0; i < 60; i++) {
       const a = (i * 6 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
       const isH = i % 5 === 0, isC = i % 15 === 0;
       if (isH) {
         const rO = innerR * 0.935, rI = innerR * (isC ? 0.775 : 0.815);
-        clCtx.lineWidth = isC ? 4.4 : 3.0;
-        clCtx.strokeStyle = t.isLight ? "#1E293B" : "rgba(240,245,255,0.92)";
-        clCtx.beginPath(); clCtx.moveTo(cx + ca * rI, cy + sa * rI); clCtx.lineTo(cx + ca * rO, cy + sa * rO); clCtx.stroke();
+        ctx.lineWidth = isC ? 4.4 : 3.0;
+        ctx.strokeStyle = !darkPlate ? "#1E293B" : "rgba(240,245,255,0.92)";
+        ctx.beginPath(); ctx.moveTo(cx + ca * rI, cy + sa * rI); ctx.lineTo(cx + ca * rO, cy + sa * rO); ctx.stroke();
         if (isC) {
-          clCtx.lineWidth = 1.6; clCtx.strokeStyle = t.isLight ? t.accent : t.accentBright;
-          clCtx.beginPath(); clCtx.moveTo(cx + ca * (rI + 2.5), cy + sa * (rI + 2.5)); clCtx.lineTo(cx + ca * (rO - 2.5), cy + sa * (rO - 2.5)); clCtx.stroke();
+          ctx.lineWidth = 1.6; ctx.strokeStyle = !darkPlate ? t.accent : t.accentBright;
+          ctx.beginPath(); ctx.moveTo(cx + ca * (rI + 2.5), cy + sa * (rI + 2.5)); ctx.lineTo(cx + ca * (rO - 2.5), cy + sa * (rO - 2.5)); ctx.stroke();
         }
       } else {
-        clCtx.lineWidth = 0.95; clCtx.strokeStyle = t.isLight ? "rgba(15,23,42,0.28)" : "rgba(255,255,255,0.34)";
-        clCtx.beginPath(); clCtx.moveTo(cx + ca * innerR * 0.885, cy + sa * innerR * 0.885); clCtx.lineTo(cx + ca * innerR * 0.935, cy + sa * innerR * 0.935); clCtx.stroke();
+        ctx.lineWidth = 0.95; ctx.strokeStyle = !darkPlate ? "rgba(15,23,42,0.28)" : "rgba(255,255,255,0.34)";
+        ctx.beginPath(); ctx.moveTo(cx + ca * innerR * 0.885, cy + sa * innerR * 0.885); ctx.lineTo(cx + ca * innerR * 0.935, cy + sa * innerR * 0.935); ctx.stroke();
       }
     }
-    clCtx.textAlign = "center"; clCtx.fillStyle = t.text;
-    clCtx.font = `700 ${Math.round(innerR * 0.185)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.textAlign = "center"; ctx.fillStyle = darkPlate ? "#FFFFFF" : t.text;
+    ctx.font = `700 ${Math.round(innerR * 0.185)}px -apple-system, BlinkMacSystemFont, sans-serif`;
     const numR = innerR * 0.635;
-    clCtx.fillText("12", cx, cy - numR + 7); clCtx.fillText("9", cx - numR, cy + 7); clCtx.fillText("6", cx, cy + numR + 7);
-    clCtx.font = "700 9px -apple-system, BlinkMacSystemFont, sans-serif";
-    clCtx.fillStyle = t.textSub; clCtx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.31);
-    drawDateWindow(cx + innerR * 0.455, cy, innerR, t, now);
-    drawSubDial(cx, cy + innerR * 0.315, innerR * 0.155, t, now);
+    ctx.fillText("12", cx, cy - numR + 7); ctx.fillText("9", cx - numR, cy + 7); ctx.fillText("6", cx, cy + numR + 7);
+    ctx.font = "700 9px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = darkPlate ? "rgba(255,255,255,0.72)" : t.textSub; ctx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.31);
+    drawDateWindow(ctx, cx + innerR * 0.455, cy, innerR, t, now, "#FF9F0A", darkPlate);
+    drawSubDial(ctx, cx, cy + innerR * 0.315, innerR * 0.155, t, now, null, darkPlate);
   } else if (dial.key === "chrono") {
     for (let i = 0; i < 60; i++) {
       const a = (i * 6 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), is5 = i % 5 === 0;
-      clCtx.lineWidth = is5 ? 2.2 : 0.9;
-      clCtx.strokeStyle = i === 0 ? "#FF9F0A" : is5 ? t.text : t.textSub;
-      clCtx.beginPath(); clCtx.moveTo(cx + ca * innerR * (is5 ? 0.84 : 0.895), cy + sa * innerR * (is5 ? 0.84 : 0.895));
-      clCtx.lineTo(cx + ca * innerR * 0.94, cy + sa * innerR * 0.94); clCtx.stroke();
+      ctx.lineWidth = is5 ? 2.2 : 0.9;
+      ctx.strokeStyle = i === 0 ? "#FF9F0A" : is5 ? (darkPlate ? "#FFFFFF" : t.text) : (darkPlate ? "rgba(255,255,255,0.38)" : t.textSub);
+      ctx.beginPath(); ctx.moveTo(cx + ca * innerR * (is5 ? 0.84 : 0.895), cy + sa * innerR * (is5 ? 0.84 : 0.895));
+      ctx.lineTo(cx + ca * innerR * 0.94, cy + sa * innerR * 0.94); ctx.stroke();
     }
-    clCtx.textAlign = "center"; clCtx.font = `700 ${Math.round(innerR * 0.105)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.textAlign = "center"; ctx.font = `700 ${Math.round(innerR * 0.105)}px -apple-system, BlinkMacSystemFont, sans-serif`;
     for (let m = 5; m <= 60; m += 5) {
       const a = (m * 6 - 90) * Math.PI / 180;
-      clCtx.fillStyle = m === 60 ? "#FF9F0A" : t.textSub;
-      clCtx.fillText(m.toString().padStart(2, "0"), cx + Math.cos(a) * innerR * 0.725, cy + Math.sin(a) * innerR * 0.725 + 4);
+      ctx.fillStyle = m === 60 ? "#FF9F0A" : (darkPlate ? "rgba(235,240,255,0.72)" : t.textSub);
+      ctx.fillText(m.toString().padStart(2, "0"), cx + Math.cos(a) * innerR * 0.725, cy + Math.sin(a) * innerR * 0.725 + 4);
     }
-    clCtx.font = "700 9px -apple-system, BlinkMacSystemFont, sans-serif";
-    clCtx.fillStyle = t.text; clCtx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.36);
-    draw24hSubDial(cx - innerR * 0.37, cy, innerR * 0.185, t, now);
-    drawDateWindow(cx + innerR * 0.38, cy, innerR, t, now);
-    drawSubDial(cx, cy + innerR * 0.38, innerR * 0.185, t, now);
-  } else {
-    clCtx.lineWidth = 2; clCtx.strokeStyle = (usbConnected ? "#30D158" : t.accentBright) + "82";
-    clCtx.beginPath(); clCtx.arc(cx, cy, innerR * 0.90, 0, Math.PI * 2); clCtx.stroke();
+    ctx.font = "700 9px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = darkPlate ? "#FFFFFF" : t.text; ctx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.36);
+    draw24hSubDial(ctx, cx - innerR * 0.37, cy, innerR * 0.185, t, now, darkPlate);
+    drawDateWindow(ctx, cx + innerR * 0.38, cy, innerR, t, now, "#FF9F0A", darkPlate);
+    drawSubDial(ctx, cx, cy + innerR * 0.38, innerR * 0.185, t, now, null, darkPlate);
+  } else if (dial.key === "minimal") {
+    ctx.lineWidth = 2; ctx.strokeStyle = (usbConnected ? "#30D158" : t.accentBright) + "82";
+    ctx.beginPath(); ctx.arc(cx, cy, innerR * 0.90, 0, Math.PI * 2); ctx.stroke();
     for (let i = 0; i < 12; i++) {
       const a = (i * 30 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), isC = i % 3 === 0;
-      clCtx.lineWidth = isC ? 3.6 : 2.0; clCtx.strokeStyle = isC ? t.text : t.textSub;
-      clCtx.beginPath(); clCtx.moveTo(cx + ca * innerR * (isC ? 0.70 : 0.76), cy + sa * innerR * (isC ? 0.70 : 0.76));
-      clCtx.lineTo(cx + ca * innerR * 0.855, cy + sa * innerR * 0.855); clCtx.stroke();
+      ctx.lineWidth = isC ? 3.6 : 2.0; ctx.strokeStyle = isC ? (darkPlate ? "#FFFFFF" : t.text) : (darkPlate ? "rgba(255,255,255,0.62)" : t.textSub);
+      ctx.beginPath(); ctx.moveTo(cx + ca * innerR * (isC ? 0.70 : 0.76), cy + sa * innerR * (isC ? 0.70 : 0.76));
+      ctx.lineTo(cx + ca * innerR * 0.855, cy + sa * innerR * 0.855); ctx.stroke();
     }
-    clCtx.textAlign = "center"; clCtx.font = "700 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    clCtx.fillStyle = t.textSub; clCtx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.32);
-    clCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    clCtx.fillStyle = "#FF9F0A";
-    clCtx.fillText(now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }).toUpperCase(), cx, cy + innerR * 0.42);
+    ctx.textAlign = "center"; ctx.font = "700 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = darkPlate ? "rgba(235,240,255,0.72)" : t.textSub; ctx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.32);
+    ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = "#FF9F0A";
+    ctx.fillText(now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }).toUpperCase(), cx, cy + innerR * 0.42);
+  } else if (isSport) {
+    ctx.lineWidth = 2.6; ctx.strokeStyle = SPORT_RED;
+    ctx.beginPath(); ctx.arc(cx, cy, innerR * 0.945, -Math.PI / 2, 0); ctx.stroke();
+
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+      const isH = i % 5 === 0, isC = i % 15 === 0;
+      const rO = innerR * 0.92, rI = innerR * (isC ? 0.77 : isH ? 0.81 : 0.875);
+      ctx.lineWidth = isC ? 3.6 : isH ? 2.4 : 1.0;
+      ctx.strokeStyle = i === 0 ? SPORT_RED : (i <= 15 && isH) ? "#FCA5A5" : isH ? "#FFFFFF" : "rgba(226,232,240,0.45)";
+      ctx.beginPath(); ctx.moveTo(cx + ca * rI, cy + sa * rI); ctx.lineTo(cx + ca * rO, cy + sa * rO); ctx.stroke();
+    }
+
+    const triY = cy - innerR * 0.88;
+    ctx.fillStyle = SPORT_RED;
+    ctx.beginPath(); ctx.moveTo(cx, triY + 9); ctx.lineTo(cx - 5.5, triY); ctx.lineTo(cx + 5.5, triY); ctx.closePath(); ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.font = `700 ${Math.round(innerR * 0.145)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    const numR = innerR * 0.65;
+    ctx.fillStyle = SPORT_RED; ctx.fillText("60", cx, cy - numR + 5);
+    ctx.fillStyle = "#FFFFFF"; ctx.fillText("30", cx, cy + numR + 5); ctx.fillText("45", cx - numR, cy + 5);
+
+    ctx.font = "700 9px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = "#FFFFFF"; ctx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.34);
+    ctx.font = "700 7.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = SPORT_RED; ctx.fillText("SPORT CHRONO", cx, cy - innerR * 0.22);
+
+    drawDateWindow(ctx, cx + innerR * 0.44, cy, innerR, t, now, SPORT_RED, true);
+    drawSubDial(ctx, cx, cy + innerR * 0.33, innerR * 0.155, t, now, SPORT_RED, true);
+  } else {
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,59,48,0.46)";
+    ctx.beginPath(); ctx.arc(cx, cy, innerR * 0.94, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, innerR * 0.77, 0, Math.PI * 2); ctx.stroke();
+
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6 - 90) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), isH = i % 5 === 0;
+      ctx.lineWidth = isH ? 2.5 : 1.0;
+      ctx.strokeStyle = isH ? ULTRA_CRIMSON : "rgba(255,59,48,0.42)";
+      ctx.beginPath(); ctx.moveTo(cx + ca * innerR * (isH ? 0.84 : 0.89), cy + sa * innerR * (isH ? 0.84 : 0.89));
+      ctx.lineTo(cx + ca * innerR * 0.93, cy + sa * innerR * 0.93); ctx.stroke();
+    }
+
+    ctx.textAlign = "center";
+    ctx.font = `700 ${Math.round(innerR * 0.135)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    const compR = innerR * 0.655;
+    ctx.fillStyle = ULTRA_CRIMSON_BRIGHT; ctx.fillText("N", cx, cy - compR + 5);
+    ctx.fillStyle = ULTRA_CRIMSON;
+    ctx.fillText("S", cx, cy + compR + 5); ctx.fillText("W", cx - compR, cy + 5); ctx.fillText("E", cx + compR, cy + 5);
+
+    ctx.font = "700 9px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = ULTRA_CRIMSON_BRIGHT; ctx.fillText(BADGES[badgeIdx], cx, cy - innerR * 0.32);
+    ctx.font = "700 7.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = "rgba(255,69,58,0.72)"; ctx.fillText("WAYFINDER NIGHT", cx, cy - innerR * 0.21);
+    ctx.font = "700 9.8px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillStyle = ULTRA_CRIMSON_BRIGHT;
+    ctx.fillText(now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }).toUpperCase(), cx, cy + innerR * 0.36);
   }
 
   const sec = now.getSeconds() + now.getMilliseconds() / 1000;
   const minV = now.getMinutes() + sec / 60;
   const hrV = (now.getHours() % 12) + minV / 60;
-  const outerCol = t.isLight ? "#0F172A" : "#F4F7FF";
-  const lumeCol = t.isLight ? "rgba(255,255,255,0.88)" : t.accentBright;
-  const shadowCol = t.isLight ? "rgba(15,23,42,0.18)" : "rgba(0,0,0,0.48)";
+  const outerCol = isUltraNight ? ULTRA_CRIMSON : !darkPlate ? "#0F172A" : "#F4F7FF";
+  const lumeCol = isUltraNight ? ULTRA_CRIMSON_BRIGHT : isSport ? "#FFFFFF" : !darkPlate ? "rgba(255,255,255,0.88)" : t.accentBright;
+  const shadowCol = !darkPlate ? "rgba(15,23,42,0.18)" : "rgba(0,0,0,0.48)";
+  const secCol = isUltraNight ? ULTRA_CRIMSON_BRIGHT : isSport ? SPORT_RED : "#FF6B00";
 
-  drawSculptedHand(cx, cy, hrV * 30, innerR * 0.52, innerR * 0.10, 4.2, 1.8, outerCol, lumeCol, shadowCol);
-  drawSculptedHand(cx, cy, minV * 6, innerR * 0.77, innerR * 0.12, 3.2, 1.2, outerCol, lumeCol, shadowCol);
+  drawSculptedHand(ctx, cx, cy, hrV * 30, innerR * 0.52, innerR * 0.10, 4.2, 1.8, outerCol, lumeCol, shadowCol);
+  drawSculptedHand(ctx, cx, cy, minV * 6, innerR * 0.77, innerR * 0.12, 3.2, 1.2, outerCol, lumeCol, shadowCol);
 
   const secRad = (sec * 6) * Math.PI / 180;
-  clCtx.save(); clCtx.translate(cx, cy + 2.2); clCtx.rotate(secRad);
-  clCtx.strokeStyle = shadowCol; clCtx.lineWidth = 1.8;
-  clCtx.beginPath(); clCtx.moveTo(0, innerR * 0.20); clCtx.lineTo(0, -innerR * 0.85); clCtx.stroke();
-  clCtx.restore();
+  ctx.save(); ctx.translate(cx, cy + 2.2); ctx.rotate(secRad);
+  ctx.strokeStyle = shadowCol; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(0, innerR * 0.20); ctx.lineTo(0, -innerR * 0.85); ctx.stroke();
+  ctx.restore();
 
-  clCtx.save(); clCtx.translate(cx, cy); clCtx.rotate(secRad);
-  clCtx.strokeStyle = "#FF6B00"; clCtx.lineWidth = 1.75;
-  clCtx.beginPath(); clCtx.moveTo(0, innerR * 0.19); clCtx.lineTo(0, -innerR * 0.855); clCtx.stroke();
-  clCtx.fillStyle = t.isLight ? "#E9F0FA" : "#0A0F1D";
-  clCtx.beginPath(); clCtx.arc(0, innerR * 0.145, 3.3, 0, Math.PI * 2); clCtx.fill();
-  clCtx.strokeStyle = "#FF6B00"; clCtx.lineWidth = 1.6; clCtx.stroke();
-  clCtx.restore();
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(secRad);
+  ctx.strokeStyle = secCol; ctx.lineWidth = 1.75;
+  ctx.beginPath(); ctx.moveTo(0, innerR * 0.19); ctx.lineTo(0, -innerR * 0.855); ctx.stroke();
+  ctx.fillStyle = !darkPlate ? "#E9F0FA" : "#0A0F1D";
+  ctx.beginPath(); ctx.arc(0, innerR * 0.145, 3.3, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = secCol; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.restore();
 
-  clCtx.fillStyle = outerCol; clCtx.beginPath(); clCtx.arc(cx, cy, 5.6, 0, Math.PI * 2); clCtx.fill();
-  clCtx.fillStyle = "#FF6B00"; clCtx.beginPath(); clCtx.arc(cx, cy, 4.1, 0, Math.PI * 2); clCtx.fill();
-  clCtx.fillStyle = t.isLight ? "#fff" : "#0A0D14"; clCtx.beginPath(); clCtx.arc(cx, cy, 1.8, 0, Math.PI * 2); clCtx.fill();
+  ctx.fillStyle = outerCol; ctx.beginPath(); ctx.arc(cx, cy, 5.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = secCol; ctx.beginPath(); ctx.arc(cx, cy, 4.1, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = !darkPlate ? "#fff" : "#0A0D14"; ctx.beginPath(); ctx.arc(cx, cy, 1.8, 0, Math.PI * 2); ctx.fill();
 
-  clCtx.save();
-  clCtx.beginPath(); clCtx.arc(cx, cy, innerR, 0, Math.PI * 2); clCtx.clip();
-  const sheenG = clCtx.createLinearGradient(cx - innerR * 0.85, cy - innerR * 0.95, cx + innerR * 0.35, cy + innerR * 0.35);
-  sheenG.addColorStop(0, t.isLight ? "rgba(255,255,255,0.44)" : "rgba(255,255,255,0.16)");
-  sheenG.addColorStop(0.45, "rgba(255,255,255,0.04)");
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2); ctx.clip();
+  const sheenG = ctx.createLinearGradient(cx - innerR * 0.85, cy - innerR * 0.95, cx + innerR * 0.35, cy + innerR * 0.35);
+  sheenG.addColorStop(0, ambientOled ? "rgba(255,255,255,0.06)" : !darkPlate ? "rgba(255,255,255,0.44)" : "rgba(255,255,255,0.16)");
+  sheenG.addColorStop(0.45, "rgba(255,255,255,0.03)");
   sheenG.addColorStop(0.82, "transparent");
-  clCtx.fillStyle = sheenG;
-  clCtx.beginPath(); clCtx.ellipse(cx - innerR * 0.06, cy - innerR * 0.49, innerR * 0.98, innerR * 0.62, 0, 0, Math.PI * 2); clCtx.fill();
-  clCtx.restore();
+  ctx.fillStyle = sheenG;
+  ctx.beginPath(); ctx.ellipse(cx - innerR * 0.06, cy - innerR * 0.49, innerR * 0.98, innerR * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
 
-  clCtx.strokeStyle = t.specular; clCtx.lineWidth = 1.0;
-  clCtx.beginPath(); clCtx.arc(cx, cy, dialR - 0.5, 0, Math.PI * 2); clCtx.stroke();
+  ctx.strokeStyle = isUltraNight ? "rgba(255,59,48,0.45)" : ambientOled ? "rgba(255,255,255,0.22)" : t.specular;
+  ctx.lineWidth = 1.0;
+  ctx.beginPath(); ctx.arc(cx, cy, dialR - 0.5, 0, Math.PI * 2); ctx.stroke();
 
-  const c = CITIES[cityIdx];
-  const statusStr = usbConnected ? "iPhone Connected · CarPlay Active" : `${c.name} · ${c.temp} · ${dial.label}`;
-  clCtx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
-  clCtx.textAlign = "center";
-  const pw = Math.min(w - 26, clCtx.measureText(statusStr).width + 32), ph = 25, py = h * 0.905;
-  drawRoundRect(clCtx, cx - pw / 2, py - ph / 2, pw, ph, ph / 2);
-  clCtx.fillStyle = usbConnected ? "rgba(48,209,88,0.22)" : t.elevated; clCtx.fill();
-  clCtx.strokeStyle = usbConnected ? "#30D158" : t.border; clCtx.lineWidth = 1; clCtx.stroke();
-  clCtx.fillStyle = usbConnected ? "#30D158" : t.accent;
-  clCtx.beginPath(); clCtx.arc(cx - pw / 2 + 13, py, 3.6, 0, Math.PI * 2); clCtx.fill();
-  clCtx.fillStyle = t.text; clCtx.fillText(statusStr, cx + 4, py + 3.8);
+  if (!ambientOled) {
+    const c = CITIES[cityIdx];
+    const statusStr = usbConnected ? "iPhone Connected · CarPlay Active" : `${c.name} · ${c.temp} · ${dial.label}`;
+    ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    const pw = Math.min(w - 26, ctx.measureText(statusStr).width + 32), ph = 25, py = h * 0.905;
+    drawRoundRect(ctx, cx - pw / 2, py - ph / 2, pw, ph, ph / 2);
+    ctx.fillStyle = usbConnected ? "rgba(48,209,88,0.22)" : t.elevated; ctx.fill();
+    ctx.strokeStyle = usbConnected ? "#30D158" : t.border; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = usbConnected ? "#30D158" : (isUltraNight ? ULTRA_CRIMSON : isSport ? SPORT_RED : t.accent);
+    ctx.beginPath(); ctx.arc(cx - pw / 2 + 13, py, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = t.text; ctx.fillText(statusStr, cx + 4, py + 3.8);
+  }
 }
 
 function drawSpeedCluster() {
